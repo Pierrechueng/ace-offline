@@ -1,13 +1,13 @@
 {
-  "name": "Ace 口算练习",
-  "short_name": "Ace 口算",
-  "description": "一年级数学口算练习，离线可用。",
+  "name": "Ace 学习乐园",
+  "short_name": "Ace 学习",
+  "description": "一年级、二年级语文、数学、英语练习，离线可用。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fff8ee",
-  "theme_color": "#ff8a3d",
+  "background_color": "#f1eadc",
+  "theme_color": "#f1eadc",
   "lang": "zh-CN",
   "icons": [
     {

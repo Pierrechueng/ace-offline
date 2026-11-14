@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Ace 学习乐园 · 一年级</title>
+  <title id="docTitle">Ace 学习乐园 · 一年级</title>
   <meta name="theme-color" content="#fff8ee" />
-  <meta name="description" content="一年级语文、数学、英语、科学、道德与法治练习，离线可用，成绩保存在本机。" />
+  <meta id="metaDescription" name="description" content="一年级、二年级语文、数学、英语练习，离线可用，成绩保存在本机。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -2914,6 +2914,32 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
   .game-result-score strong{font-size:44px}
 }
 
+/* 年级切换 */
+.grade-switch{
+  max-width:1080px;margin:26px auto 0;padding:0 24px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+}
+.grade-option{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border:2px solid var(--line);border-radius:18px;
+  background:#fff;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;
+  box-shadow:0 3px 0 rgba(63,45,22,.05);
+}
+.grade-option span{font-size:18px;font-weight:800}
+.grade-option small{font-size:12px;color:var(--ink-soft)}
+.grade-option:hover{border-color:var(--orange)}
+.grade-option.is-active{
+  background:var(--ink);border-color:var(--ink);color:#fff;
+  box-shadow:0 4px 0 rgba(63,45,22,.16);
+}
+.grade-option.is-active small{color:rgba(255,255,255,.78)}
+@media (max-width:620px){
+  .grade-switch{padding:0 16px;margin-top:18px;gap:9px}
+  .grade-option{padding:11px 13px;display:block}
+  .grade-option span{font-size:16px}
+  .grade-option small{display:block;font-size:10px;margin-top:3px;line-height:1.35}
+}
+
 /* 课外发现 · 离线版排版微调（组件样式复用 assets/style.css） */
 
 .explore-offline .explore-hero {
@@ -2984,7 +3010,7 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
         </span>
         <span class="brand-text">
           <strong>Ace 学习乐园</strong>
-          <small>一年级 · 本地版</small>
+          <small id="brandSub">一年级 · 本地版</small>
         </span>
       </a>
       <span class="offline-badge">无需联网</span>
@@ -2993,9 +3019,9 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <span class="eyebrow">一年级 · 上</span>
+          <span class="eyebrow" id="heroEyebrow">一年级 · 上</span>
           <h1>今天练什么？</h1>
-          <p>数学和语文，每天选一样，练 10 分钟。成绩只保存在这台设备的浏览器里，可以截图和同学比一比。</p>
+          <p id="heroLead">数学、语文和英语，每天选一样，练 10 分钟。成绩只保存在这台设备的浏览器里，可以截图和同学比一比。</p>
           <div class="hero-stats" id="heroStats" aria-live="polite"></div>
           <div class="player-bar">
             <label for="playerName">我是</label>
@@ -3008,6 +3034,17 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           <span class="float-card float-card--star">★</span>
           <span class="float-card float-card--minus">15 <em>−</em> 7</span>
         </div>
+      </section>
+
+      <section class="grade-switch" id="gradeSwitch" role="group" aria-label="选择年级">
+        <button class="grade-option" type="button" data-grade="1">
+          <span>一年级</span>
+          <small>拼音启蒙 · 20 以内加减</small>
+        </button>
+        <button class="grade-option" type="button" data-grade="2">
+          <span>二年级</span>
+          <small>乘法口诀 · 阅读与古诗</small>
+        </button>
       </section>
 
       <section class="topics" aria-label="选择科目">
@@ -3048,12 +3085,12 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
         <h2>本地版说明</h2>
         <p>不需要账号、不连接服务器、不上传成绩，适合没有网络时使用。换一台设备或清理浏览器数据后，本机记录会清空。</p>
         <p class="storage-note" id="storageNote" hidden>当前浏览器禁止了本地存储，本次成绩只在页面打开期间有效。</p>
-        <p>内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。</p>
+        <p id="aboutSource">内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。</p>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Ace 学习乐园 · 一年级本地版 · 数据只在这台设备</p>
+      <p id="footerText">Ace 学习乐园 · 一年级本地版 · 数据只在这台设备</p>
     </footer>
   </div>
 
@@ -4271,7 +4308,646 @@ return { CATEGORIES, ITEMS };
 })();
 
 
-// 一年级本地版：数学 + 语文。离线可用，成绩保存在本机。
+/* 二年级题库：人教版数学、统编版语文、教育部英语课标一级话题。
+   只提供数据和出题函数，页面逻辑统一在 app-v2.js。 */
+window.AceGrade2Data = (() => {
+  const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+  function num(display, answer) {
+    return { kind: 'math', display, answer, key: display };
+  }
+
+  /* ---------- 数学：人教版二年级上、下册 ---------- */
+
+  const mathTopics = {
+    'g2-add100': {
+      title: '100以内加法',
+      short: '两位数加一位数、两位数',
+      symbol: '＋',
+      tone: 'orange',
+      level: '二年级 · 100以内加减法',
+      make: () => {
+        if (Math.random() < 0.5) {
+          const a = rand(21, 89);
+          const b = rand(2, Math.min(9, 100 - a));
+          return num(`${a} + ${b}`, a + b);
+        }
+        const a = rand(12, 78);
+        const b = rand(12, 99 - a);
+        return num(`${a} + ${b}`, a + b);
+      },
+    },
+    'g2-sub100': {
+      title: '100以内减法',
+      short: '退位减、两位数减两位数',
+      symbol: '−',
+      tone: 'orange',
+      level: '二年级 · 100以内加减法',
+      make: () => {
+        if (Math.random() < 0.5) {
+          const a = rand(21, 99);
+          const b = rand(2, 9);
+          return num(`${a} − ${b}`, a - b);
+        }
+        const a = rand(31, 99);
+        const b = rand(11, a - 1);
+        return num(`${a} − ${b}`, a - b);
+      },
+    },
+    'g2-mul': {
+      title: '表内乘法',
+      short: '2～9 的乘法口诀',
+      symbol: '×',
+      tone: 'orange',
+      level: '二年级 · 表内乘法',
+      make: () => {
+        const a = rand(2, 9);
+        const b = rand(2, 9);
+        return num(`${a} × ${b}`, a * b);
+      },
+    },
+    'g2-div': {
+      title: '表内除法',
+      short: '用乘法口诀求商',
+      symbol: '÷',
+      tone: 'orange',
+      level: '二年级 · 表内除法',
+      make: () => {
+        const b = rand(2, 9);
+        const q = rand(2, 9);
+        return num(`${b * q} ÷ ${b}`, q);
+      },
+    },
+    'g2-mix': {
+      title: '混合运算',
+      short: '乘加、乘减、连加连减',
+      symbol: '混',
+      tone: 'orange',
+      level: '二年级 · 混合运算',
+      make: () => {
+        const kind = rand(1, 3);
+        if (kind === 1) {
+          const a = rand(2, 9);
+          const b = rand(2, 9);
+          const c = rand(1, 15);
+          return num(`${a} × ${b} + ${c}`, a * b + c);
+        }
+        if (kind === 2) {
+          const a = rand(2, 9);
+          const b = rand(2, 9);
+          const c = rand(1, a * b - 1);
+          return num(`${a} × ${b} − ${c}`, a * b - c);
+        }
+        const a = rand(20, 70);
+        const b = rand(10, 20);
+        const c = rand(5, a + b - 1);
+        return num(`${a} + ${b} − ${c}`, a + b - c);
+      },
+    },
+    'g2-remainder': {
+      title: '有余数的除法',
+      short: '商和余数，余数要比除数小',
+      symbol: '余',
+      tone: 'orange',
+      level: '二年级 · 有余数的除法',
+      make: () => {
+        const b = rand(3, 9);
+        const q = rand(2, 8);
+        const r = rand(1, b - 1);
+        return num(`${b * q + r} ÷ ${b} 的余数`, r);
+      },
+    },
+    'g2-bignum': {
+      title: '万以内数的认识',
+      short: '读数、写数、比大小',
+      symbol: '千',
+      tone: 'orange',
+      level: '二年级 · 万以内数的认识',
+      bank: [
+        { q: '由 3 个千、5 个百和 2 个一组成的数是？', correct: '3502', wrong: ['352', '3052', '3520', '350'], explain: '3 个千是 3000，5 个百是 500，2 个一是 2，合起来是 3502。' },
+        { q: '由 6 个千和 8 个十组成的数是？', correct: '6080', wrong: ['680', '6008', '6800'], explain: '6 个千是 6000，8 个十是 80，合起来是 6080。' },
+        { q: '5060 读作？', correct: '五千零六十', wrong: ['五千六十', '五千零六', '五千六百'], explain: '中间有一个 0 要读“零”，末尾的 0 不读。' },
+        { q: '八千零三 写作？', correct: '8003', wrong: ['803', '8300', '8030'], explain: '八千是 8000，零三表示百位和十位都是 0，个位是 3。' },
+        { q: '下面哪个数最大？', correct: '980', wrong: ['908', '890', '809'], explain: '先比百位，9 最大；百位相同再比十位。' },
+        { q: '下面哪个数最小？', correct: '1001', wrong: ['1010', '1100', '1009'], explain: '都是四位数，先比千位，再依次比百位、十位、个位。' },
+        { q: '2999 后面一个数是？', correct: '3000', wrong: ['2998', '3001', '3999'], explain: '2999 再加 1，个位、十位、百位连续进位，得到 3000。' },
+        { q: '10 个一百是？', correct: '1000', wrong: ['100', '10000', '110'], explain: '10 个一百就是一千。' },
+        { q: '1 个千里面有几百？', correct: '10 个百', wrong: ['1 个百', '100 个百', '1000 个百'], explain: '1000 里面有 10 个 100。' },
+        { q: '与 4500 相邻的两个数是？', correct: '4499 和 4501', wrong: ['4400 和 4600', '4490 和 4510', '4499 和 4500'], explain: '相邻就是前一个数和后一个数。' },
+        { q: '一个四位数，最高位是？', correct: '千位', wrong: ['百位', '十位', '个位'], explain: '四位数从右往左是 个、十、百、千，最高位是千位。' },
+        { q: '3405 中的“4”表示？', correct: '4 个百', wrong: ['4 个千', '4 个十', '4 个一'], explain: '4 在百位上，表示 4 个百。' },
+        { q: '下面哪个数读作“三千零五”？', correct: '3005', wrong: ['3050', '3500', '30005'], explain: '三千零五写作 3005，中间两个 0 只读一个“零”。' },
+        { q: '把 999、1000、998 从小到大排，正确的是？', correct: '998 < 999 < 1000', wrong: ['999 < 998 < 1000', '1000 < 999 < 998', '998 < 1000 < 999'], explain: '998 最小，1000 最大。' },
+      ],
+    },
+    'g2-measure': {
+      title: '长度与质量',
+      short: '米、厘米、千克、克',
+      symbol: '量',
+      tone: 'orange',
+      level: '二年级 · 长度单位、克和千克',
+      bank: [
+        { q: '教室门的高大约是 2（ ）。', correct: '米', wrong: ['厘米', '千米', '克'], explain: '量比较长的物体用“米”，门高约 2 米。' },
+        { q: '一支铅笔长约 18（ ）。', correct: '厘米', wrong: ['米', '千米', '克'], explain: '量比较短的物体用“厘米”。' },
+        { q: '1 米 =（ ）厘米。', correct: '100', wrong: ['10', '1000', '50'], explain: '1 米 = 100 厘米。' },
+        { q: '课桌高约 70（ ）。', correct: '厘米', wrong: ['米', '千米', '克'], explain: '课桌高约 70 厘米，量比较短的物体用厘米。' },
+        { q: '1 千克 =（ ）克。', correct: '1000', wrong: ['100', '10', '500'], explain: '1 千克 = 1000 克。' },
+        { q: '一个苹果大约重 200（ ）。', correct: '克', wrong: ['千克', '米', '厘米'], explain: '比较轻的物品用“克”。' },
+        { q: '一袋大米重 25（ ）。', correct: '千克', wrong: ['克', '厘米', '米'], explain: '比较重的物品用“千克”。' },
+        { q: '小明身高 130（ ）。', correct: '厘米', wrong: ['米', '千米', '千克'], explain: '身高一般用厘米表示。' },
+        { q: '操场跑道一圈约 400（ ）。', correct: '米', wrong: ['厘米', '千米', '克'], explain: '操场跑道比较长，用“米”。' },
+        { q: '下面哪个最重？', correct: '1 千克棉花', wrong: ['900 克棉花', '500 克铁', '10 克纸'], explain: '比较轻重看质量，不看体积。1 千克 = 1000 克，最重。' },
+        { q: '3 米 =（ ）厘米。', correct: '300', wrong: ['30', '3000', '13'], explain: '1 米是 100 厘米，3 米是 300 厘米。' },
+        { q: '2 千克 =（ ）克。', correct: '2000', wrong: ['200', '20', '20000'], explain: '1 千克是 1000 克，2 千克是 2000 克。' },
+        { q: '教室的长大约是 8（ ）。', correct: '米', wrong: ['厘米', '千米', '克'], explain: '教室比较长，用“米”作单位，长约 8 米。' },
+        { q: '下面长度最短的是？', correct: '8 厘米', wrong: ['1 米', '80 厘米', '90 厘米'], explain: '1 米 = 100 厘米，8 厘米比 80 厘米、90 厘米、100 厘米都短。' },
+      ],
+    },
+    'g2-time': {
+      title: '认识时间',
+      short: '时、分，一刻与半小时',
+      symbol: '时',
+      tone: 'orange',
+      level: '二年级 · 认识时间',
+      bank: [
+        { q: '1 时 =（ ）分。', correct: '60', wrong: ['100', '30', '24'], explain: '时针走一大格是 1 时，分针走一圈是 60 分。' },
+        { q: '半小时 =（ ）分。', correct: '30', wrong: ['60', '15', '45'], explain: '半小时就是 30 分。' },
+        { q: '一刻钟 =（ ）分。', correct: '15', wrong: ['30', '45', '60'], explain: '一刻钟是 15 分。' },
+        { q: '分针走一小格是（ ）分。', correct: '1', wrong: ['5', '12', '60'], explain: '分针走一小格是 1 分，走一大格是 5 分。' },
+        { q: '分针走一大格是（ ）分。', correct: '5', wrong: ['1', '10', '12'], explain: '钟面上一大格有 5 小格，所以是 5 分。' },
+        { q: '时针指向 3，分针指向 12，是（ ）。', correct: '3 时', wrong: ['12 时', '3 时 12 分', '12 时 3 分'], explain: '分针指向 12 表示整时，时针指向 3 就是 3 时。' },
+        { q: '时针在 7 和 8 之间，分针指向 6，是（ ）。', correct: '7 时 30 分', wrong: ['8 时 30 分', '7 时 6 分', '6 时 35 分'], explain: '时针过了 7，分针指向 6 是 30 分，所以是 7 时 30 分。' },
+        { q: '8:45 还可以说成（ ）。', correct: '8 时 45 分', wrong: ['8 时 9 分', '9 时 45 分', '8 时 15 分'], explain: '冒号前是时，冒号后是分。' },
+        { q: '从 3:00 到 3:30，经过了（ ）分。', correct: '30', wrong: ['3', '60', '15'], explain: '3:00 到 3:30 是半小时，也就是 30 分。' },
+        { q: '一节课 40 分，课间休息 10 分，一共（ ）分。', correct: '50', wrong: ['30', '40', '60'], explain: '40 + 10 = 50 分。' },
+        { q: '小明 7:30 出门，走了 20 分到学校，到校时间是（ ）。', correct: '7:50', wrong: ['7:10', '8:00', '7:20'], explain: '30 分再加 20 分是 50 分，所以是 7:50。' },
+        { q: '钟面上一共有（ ）个大格。', correct: '12', wrong: ['10', '24', '60'], explain: '钟面上有 12 个大格，60 个小格。' },
+        { q: '9 时整，分针指向（ ）。', correct: '12', wrong: ['9', '3', '6'], explain: '整时分针都指向 12。' },
+        { q: '下午 4:10 用普通说法是（ ）。', correct: '4 时 10 分', wrong: ['10 时 4 分', '4 时 50 分', '5 时 10 分'], explain: '4:10 就是 4 时 10 分。' },
+      ],
+    },
+    'g2-match': {
+      title: '搭配与推理',
+      short: '数学广角：搭配、推理',
+      symbol: '推',
+      tone: 'orange',
+      level: '二年级 · 数学广角',
+      bank: [
+        { q: '用 1、2、3 三个数字，每次取两个，能组成几个不同的两位数？', correct: '6 个', wrong: ['3 个', '4 个', '9 个'], explain: '十位有 3 种选法，个位有 2 种，3 × 2 = 6 个。' },
+        { q: '小明、小红、小刚三人握手，每两人握一次，一共握几次？', correct: '3 次', wrong: ['2 次', '4 次', '6 次'], explain: '小明和小红、小明和小刚、小红和小刚，共 3 次。' },
+        { q: '2 件上衣和 3 条裤子搭配，一共有几种穿法？', correct: '6 种', wrong: ['5 种', '3 种', '9 种'], explain: '每件上衣配 3 条裤子，2 × 3 = 6 种。' },
+        { q: '有 3 种饮料和 2 种点心，各选一种，有几种选法？', correct: '6 种', wrong: ['5 种', '3 种', '8 种'], explain: '3 × 2 = 6 种。' },
+        { q: '小丽、小华、小强排队，小丽站最前面，后面两人有几种排法？', correct: '2 种', wrong: ['1 种', '3 种', '6 种'], explain: '后面两人可以交换位置，共 2 种。' },
+        { q: '三个小朋友比身高，小明比小红高，小红比小刚高，谁最高？', correct: '小明', wrong: ['小红', '小刚', '一样高'], explain: '小明 > 小红 > 小刚，所以小明最高。' },
+        { q: '小云、小兰、小芳分别拿苹果、香蕉、橘子。小云不拿苹果，小兰拿香蕉，小云拿什么？', correct: '橘子', wrong: ['苹果', '香蕉', '无法确定'], explain: '小兰拿香蕉，小云不拿苹果，只能拿橘子。' },
+        { q: '用 0、1、2 组成两位数（数字不重复），最小的是？', correct: '10', wrong: ['01', '12', '20'], explain: '两位数最高位不能是 0，最小是 10。' },
+        { q: '用 4、5、6 组成三位数（数字不重复），一共能组成几个？', correct: '6 个', wrong: ['3 个', '9 个', '12 个'], explain: '3 × 2 × 1 = 6 个。' },
+        { q: '从学校到公园有 2 条路，从公园到书店有 3 条路。从学校经公园到书店，有几种走法？', correct: '6 种', wrong: ['5 种', '3 种', '2 种'], explain: '2 × 3 = 6 种。' },
+        { q: '三个盒子分别装红、黄、蓝球。1 号盒不是红球，2 号盒是黄球，1 号盒是什么球？', correct: '蓝球', wrong: ['红球', '黄球', '无法确定'], explain: '2 号是黄球，1 号不是红球，只能是蓝球。' },
+        { q: '小红有 2 顶帽子和 2 条围巾，每次戴一顶帽子和一条围巾，有几种搭配？', correct: '4 种', wrong: ['2 种', '3 种', '6 种'], explain: '2 × 2 = 4 种。' },
+      ],
+    },
+  };
+
+  const mathOrder = [
+    'g2-add100', 'g2-sub100', 'g2-mul', 'g2-div', 'g2-mix',
+    'g2-remainder', 'g2-bignum', 'g2-measure', 'g2-time', 'g2-match',
+  ];
+
+  const mathCombos = [
+    {
+      id: 'g2-combo-1',
+      title: '加减综合',
+      short: '100 以内进位加、退位减混合练',
+      members: ['g2-add100', 'g2-sub100'],
+    },
+    {
+      id: 'g2-combo-2',
+      title: '乘除综合',
+      short: '表内乘法和表内除法混合练',
+      members: ['g2-mul', 'g2-div'],
+    },
+    {
+      id: 'g2-combo-3',
+      title: '全部数学综合',
+      short: '10 个数学题型混合出题',
+      members: mathOrder,
+    },
+  ];
+
+  /* ---------- 语文：统编版二年级上、下册 ---------- */
+
+  const HANZI_1 = [
+    { char: '两', pinyin: 'liǎng', word: '两个' },
+    { char: '就', pinyin: 'jiù', word: '就是' },
+    { char: '哪', pinyin: 'nǎ', word: '哪里' },
+    { char: '宽', pinyin: 'kuān', word: '宽大' },
+    { char: '顶', pinyin: 'dǐng', word: '头顶' },
+    { char: '肚', pinyin: 'dù', word: '肚子' },
+    { char: '皮', pinyin: 'pí', word: '皮球' },
+    { char: '孩', pinyin: 'hái', word: '孩子' },
+    { char: '跳', pinyin: 'tiào', word: '跳高' },
+    { char: '变', pinyin: 'biàn', word: '变化' },
+    { char: '片', pinyin: 'piàn', word: '一片' },
+    { char: '海', pinyin: 'hǎi', word: '大海' },
+    { char: '洋', pinyin: 'yáng', word: '海洋' },
+    { char: '作', pinyin: 'zuò', word: '工作' },
+    { char: '坏', pinyin: 'huài', word: '坏事' },
+    { char: '给', pinyin: 'gěi', word: '送给' },
+    { char: '法', pinyin: 'fǎ', word: '办法' },
+    { char: '脚', pinyin: 'jiǎo', word: '脚步' },
+    { char: '娃', pinyin: 'wá', word: '娃娃' },
+    { char: '毛', pinyin: 'máo', word: '毛线' },
+    { char: '更', pinyin: 'gèng', word: '更好' },
+    { char: '知', pinyin: 'zhī', word: '知道' },
+    { char: '园', pinyin: 'yuán', word: '花园' },
+    { char: '桥', pinyin: 'qiáo', word: '石桥' },
+    { char: '群', pinyin: 'qún', word: '一群' },
+    { char: '旗', pinyin: 'qí', word: '红旗' },
+    { char: '铜', pinyin: 'tóng', word: '铜号' },
+    { char: '号', pinyin: 'hào', word: '号角' },
+    { char: '领', pinyin: 'lǐng', word: '领巾' },
+    { char: '巾', pinyin: 'jīn', word: '毛巾' },
+    { char: '壮', pinyin: 'zhuàng', word: '壮实' },
+    { char: '枫', pinyin: 'fēng', word: '枫树' },
+    { char: '松', pinyin: 'sōng', word: '松树' },
+    { char: '柏', pinyin: 'bǎi', word: '柏树' },
+    { char: '棉', pinyin: 'mián', word: '木棉' },
+    { char: '杉', pinyin: 'shān', word: '水杉' },
+    { char: '化', pinyin: 'huà', word: '化石' },
+    { char: '桂', pinyin: 'guì', word: '金桂' },
+    { char: '歌', pinyin: 'gē', word: '唱歌' },
+    { char: '熊', pinyin: 'xióng', word: '小熊' },
+    { char: '猫', pinyin: 'māo', word: '小猫' },
+    { char: '朋', pinyin: 'péng', word: '朋友' },
+    { char: '友', pinyin: 'yǒu', word: '友好' },
+    { char: '季', pinyin: 'jì', word: '四季' },
+    { char: '吹', pinyin: 'chuī', word: '吹风' },
+    { char: '肥', pinyin: 'féi', word: '肥料' },
+    { char: '农', pinyin: 'nóng', word: '农民' },
+    { char: '忙', pinyin: 'máng', word: '忙碌' },
+    { char: '归', pinyin: 'guī', word: '归来' },
+    { char: '戴', pinyin: 'dài', word: '戴上' },
+    { char: '辛', pinyin: 'xīn', word: '辛苦' },
+    { char: '苦', pinyin: 'kǔ', word: '苦瓜' },
+  ];
+
+  const HANZI_2 = [
+    { char: '诗', pinyin: 'shī', word: '古诗' },
+    { char: '村', pinyin: 'cūn', word: '村庄' },
+    { char: '童', pinyin: 'tóng', word: '儿童' },
+    { char: '碧', pinyin: 'bì', word: '碧绿' },
+    { char: '妆', pinyin: 'zhuāng', word: '化妆' },
+    { char: '绿', pinyin: 'lǜ', word: '绿色' },
+    { char: '丝', pinyin: 'sī', word: '丝线' },
+    { char: '剪', pinyin: 'jiǎn', word: '剪刀' },
+    { char: '冲', pinyin: 'chōng', word: '冲出' },
+    { char: '寻', pinyin: 'xún', word: '寻找' },
+    { char: '姑', pinyin: 'gū', word: '姑娘' },
+    { char: '娘', pinyin: 'niáng', word: '大娘' },
+    { char: '吐', pinyin: 'tǔ', word: '吐出' },
+    { char: '柳', pinyin: 'liǔ', word: '柳树' },
+    { char: '荡', pinyin: 'dàng', word: '荡秋千' },
+    { char: '桃', pinyin: 'táo', word: '桃花' },
+    { char: '杏', pinyin: 'xìng', word: '杏花' },
+    { char: '鲜', pinyin: 'xiān', word: '鲜花' },
+    { char: '邮', pinyin: 'yóu', word: '邮递员' },
+    { char: '递', pinyin: 'dì', word: '传递' },
+    { char: '原', pinyin: 'yuán', word: '原来' },
+    { char: '局', pinyin: 'jú', word: '邮局' },
+    { char: '堆', pinyin: 'duī', word: '一堆' },
+    { char: '礼', pinyin: 'lǐ', word: '礼物' },
+    { char: '邓', pinyin: 'dèng', word: '邓爷爷' },
+    { char: '植', pinyin: 'zhí', word: '植树' },
+    { char: '格', pinyin: 'gé', word: '格外' },
+    { char: '引', pinyin: 'yǐn', word: '引人注目' },
+    { char: '注', pinyin: 'zhù', word: '注意' },
+    { char: '满', pinyin: 'mǎn', word: '满意' },
+    { char: '休', pinyin: 'xiū', word: '休息' },
+    { char: '息', pinyin: 'xī', word: '消息' },
+    { char: '昨', pinyin: 'zuó', word: '昨天' },
+    { char: '冒', pinyin: 'mào', word: '冒着' },
+    { char: '留', pinyin: 'liú', word: '留下' },
+    { char: '弯', pinyin: 'wān', word: '弯弯' },
+    { char: '背', pinyin: 'bèi', word: '背包' },
+    { char: '洒', pinyin: 'sǎ', word: '洒下' },
+    { char: '温', pinyin: 'wēn', word: '温暖' },
+    { char: '暖', pinyin: 'nuǎn', word: '暖和' },
+    { char: '糕', pinyin: 'gāo', word: '米糕' },
+    { char: '特', pinyin: 'tè', word: '特别' },
+    { char: '买', pinyin: 'mǎi', word: '买菜' },
+    { char: '粉', pinyin: 'fěn', word: '花粉' },
+    { char: '糖', pinyin: 'táng', word: '红糖' },
+    { char: '甘', pinyin: 'gān', word: '甘甜' },
+    { char: '菜', pinyin: 'cài', word: '白菜' },
+    { char: '匹', pinyin: 'pǐ', word: '一匹马' },
+  ];
+
+  const PINYIN_2 = [
+    { q: '“长大”的“长”读什么？', correct: 'zhǎng', wrong: ['cháng', 'zhàng', 'chǎng'], explain: '表示生长、长大时读 zhǎng；表示长度时读 cháng。' },
+    { q: '“银行”的“行”读什么？', correct: 'háng', wrong: ['xíng', 'hàng', 'xìng'], explain: '银行、行业读 háng；行走、行动读 xíng。' },
+    { q: '“音乐”的“乐”读什么？', correct: 'yuè', wrong: ['lè', 'yào', 'luè'], explain: '音乐读 yīn yuè；快乐读 kuài lè。' },
+    { q: '“睡觉”的“觉”读什么？', correct: 'jiào', wrong: ['jué', 'jiǎo', 'juè'], explain: '睡觉读 shuì jiào；觉得读 jué de。' },
+    { q: '“头发”的“发”读什么？', correct: 'fà', wrong: ['fā', 'fǎ', 'fá'], explain: '“头发”的“发”读 fà；发现读 fā xiàn。' },
+    { q: '“种子”的“种”读什么？', correct: 'zhǒng', wrong: ['zhòng', 'chóng', 'zhōng'], explain: '种子读 zhǒng zi；种树读 zhòng shù。' },
+    { q: '“一只鸟”的“只”读什么？', correct: 'zhī', wrong: ['zhǐ', 'zhì', 'zhí'], explain: '量词“一只”读 zhī；只有读 zhǐ yǒu。' },
+    { q: '“天空”的“空”读什么？', correct: 'kōng', wrong: ['kòng', 'kǒng'], explain: '天空读 tiān kōng；空地读 kòng dì。' },
+    { q: '“数学”的“数”读什么？', correct: 'shù', wrong: ['shǔ', 'shuò', 'sù'], explain: '数学读 shù xué；数星星读 shǔ xīng xing。' },
+    { q: '“因为”的“为”读什么？', correct: 'wèi', wrong: ['wéi', 'wěi', 'wè'], explain: '因为读 yīn wèi；以为读 yǐ wéi。' },
+    { q: '“看着”的“着”读什么？', correct: 'zhe', wrong: ['zháo', 'zhuó', 'zhāo'], explain: '看着读 kàn zhe，表示动作持续；着火读 zháo huǒ。' },
+    { q: '“桌子”的“子”读什么？', correct: 'zi（轻声）', wrong: ['zǐ', 'zì', 'zī'], explain: '桌子、椅子里的“子”读轻声。' },
+    { q: '“妈妈”的第二个“妈”读什么？', correct: '轻声', wrong: ['第一声', '第二声', '第四声'], explain: '叠词称呼第二个字常读轻声，如妈妈、爸爸、奶奶。' },
+    { q: '“漂亮”的“亮”读什么？', correct: 'liang（轻声）', wrong: ['liàng', 'liáng', 'liǎng'], explain: '漂亮读 piào liang，“亮”读轻声。' },
+    { q: '“好学”的“好”读什么？', correct: 'hào', wrong: ['hǎo', 'háo', 'hāo'], explain: '表示喜欢、爱好时读 hào，如好学、爱好。' },
+  ];
+
+  const WRITING_2 = [
+    { q: '“宽”一共有几画？', correct: '10 画', wrong: ['9 画', '11 画', '12 画'], explain: '“宽”是上下结构，宝盖头 3 画，下面 7 画，共 10 画。' },
+    { q: '“跳”一共有几画？', correct: '13 画', wrong: ['12 画', '14 画', '11 画'], explain: '足字旁 7 画，右边“兆”6 画，共 13 画。' },
+    { q: '“海”一共有几画？', correct: '10 画', wrong: ['9 画', '11 画', '12 画'], explain: '三点水 3 画，右边“每”7 画，共 10 画。' },
+    { q: '“歌”一共有几画？', correct: '14 画', wrong: ['13 画', '15 画', '12 画'], explain: '左边“哥”10 画，右边“欠”4 画，共 14 画。' },
+    { q: '“熊”一共有几画？', correct: '14 画', wrong: ['13 画', '15 画', '16 画'], explain: '上面是“能”10 画，下面是四点底 4 画，共 14 画。' },
+    { q: '“朋”一共有几画？', correct: '8 画', wrong: ['6 画', '9 画', '10 画'], explain: '“朋”由两个“月”组成，每个 4 画，共 8 画。' },
+    { q: '“季”一共有几画？', correct: '8 画', wrong: ['7 画', '9 画', '10 画'], explain: '上面“禾”5 画，下面“子”3 画，共 8 画。' },
+    { q: '“农”一共有几画？', correct: '6 画', wrong: ['5 画', '7 画', '8 画'], explain: '“农”共 6 画。' },
+    { q: '“辛”一共有几画？', correct: '7 画', wrong: ['6 画', '8 画', '9 画'], explain: '“辛”共 7 画。' },
+    { q: '“苦”一共有几画？', correct: '8 画', wrong: ['7 画', '9 画', '10 画'], explain: '草字头 3 画，下面“古”5 画，共 8 画。' },
+    { q: '“信”一共有几画？', correct: '9 画', wrong: ['8 画', '10 画', '11 画'], explain: '单人旁 2 画，右边“言”7 画，共 9 画。' },
+    { q: '“笔”一共有几画？', correct: '10 画', wrong: ['9 画', '11 画', '12 画'], explain: '竹字头 6 画，下面“毛”4 画，共 10 画。' },
+    { q: '“睡”一共有几画？', correct: '13 画', wrong: ['12 画', '14 画', '15 画'], explain: '目字旁 5 画，右边“垂”8 画，共 13 画。' },
+    { q: '“窗”一共有几画？', correct: '12 画', wrong: ['11 画', '13 画', '14 画'], explain: '穴宝盖 5 画，下面“囱”7 画，共 12 画。' },
+    { q: '“楼”一共有几画？', correct: '13 画', wrong: ['12 画', '14 画', '15 画'], explain: '木字旁 4 画，右边“娄”9 画，共 13 画。' },
+    { q: '“照”一共有几画？', correct: '13 画', wrong: ['12 画', '14 画', '15 画'], explain: '“照”共 13 画。' },
+    { q: '“雷”一共有几画？', correct: '13 画', wrong: ['12 画', '14 画', '15 画'], explain: '雨字头 8 画，下面“田”5 画，共 13 画。' },
+    { q: '“店”是什么结构？', correct: '半包围结构', wrong: ['左右结构', '上下结构', '全包围结构'], explain: '“店”是广字头包住里面，属于半包围结构。' },
+    { q: '“跳”是什么结构？', correct: '左右结构', wrong: ['上下结构', '半包围结构', '全包围结构'], explain: '“跳”左边足字旁，右边“兆”，是左右结构。' },
+    { q: '“宽”是什么结构？', correct: '上下结构', wrong: ['左右结构', '半包围结构', '全包围结构'], explain: '“宽”上面宝盖头，下面部分，是上下结构。' },
+  ];
+
+  const WORDS_2 = [
+    { q: '一（ ）树叶', correct: '片', wrong: ['座', '群', '把'], explain: '树叶薄而平，用“片”。' },
+    { q: '一（ ）石桥', correct: '座', wrong: ['片', '群', '封'], explain: '桥用“座”。' },
+    { q: '一（ ）飞鸟', correct: '群', wrong: ['座', '片', '盏'], explain: '很多鸟聚在一起用“群”。' },
+    { q: '一（ ）队旗', correct: '面', wrong: ['把', '棵', '封'], explain: '旗子用“面”。' },
+    { q: '一（ ）铜号', correct: '把', wrong: ['面', '座', '片'], explain: '号、刀、伞等用手握的东西用“把”。' },
+    { q: '一（ ）杨树', correct: '棵', wrong: ['座', '面', '封'], explain: '树木用“棵”。' },
+    { q: '一（ ）信', correct: '封', wrong: ['把', '棵', '面'], explain: '信、邮件用“封”。' },
+    { q: '一（ ）灯', correct: '盏', wrong: ['片', '座', '棵'], explain: '灯用“盏”。' },
+    { q: '一（ ）画', correct: '幅', wrong: ['封', '把', '群'], explain: '画、字画用“幅”。' },
+    { q: '“高兴”的近义词是？', correct: '快乐', wrong: ['难过', '生气', '着急'], explain: '高兴和快乐意思相近。' },
+    { q: '“美丽”的近义词是？', correct: '漂亮', wrong: ['难看', '普通', '安静'], explain: '美丽和漂亮意思相近。' },
+    { q: '“仔细”的近义词是？', correct: '认真', wrong: ['马虎', '飞快', '大声'], explain: '仔细和认真意思相近。' },
+    { q: '“忽然”的近义词是？', correct: '突然', wrong: ['慢慢', '经常', '一直'], explain: '忽然和突然都表示事情发生得快、没想到。' },
+    { q: '“快乐”的反义词是？', correct: '难过', wrong: ['高兴', '开心', '欢乐'], explain: '快乐和难过意思相反。' },
+    { q: '“黑暗”的反义词是？', correct: '光明', wrong: ['漆黑', '夜晚', '阴天'], explain: '黑暗和光明意思相反。' },
+    { q: '“容易”的反义词是？', correct: '困难', wrong: ['简单', '方便', '轻松'], explain: '容易和困难意思相反。' },
+    { q: '“寒冷”的反义词是？', correct: '温暖', wrong: ['冰凉', '凉快', '冬天'], explain: '寒冷和温暖意思相反。' },
+    { q: '“高高兴兴”属于哪一种词语？', correct: 'AABB 式', wrong: ['ABAB 式', 'ABAC 式', 'ABB 式'], explain: '高兴 → 高高兴兴，是 AABB 式。' },
+    { q: '“自言自语”属于哪一种词语？', correct: 'ABAC 式', wrong: ['AABB 式', 'ABAB 式', 'ABB 式'], explain: '自…自…，是 ABAC 式。' },
+    { q: '“干干净净”属于哪一种词语？', correct: 'AABB 式', wrong: ['ABAC 式', 'ABAB 式', 'AAB 式'], explain: '干净 → 干干净净，是 AABB 式。' },
+  ];
+
+  const SENTENCES_2 = [
+    { q: '“你今天怎么没来（ ）”应该填什么标点？', correct: '？', wrong: ['。', '！', '，'], explain: '这是疑问句，用问号。' },
+    { q: '“公园里的花真美啊（ ）”应该填什么标点？', correct: '！', wrong: ['？', '。', '、'], explain: '表示赞叹，用感叹号。' },
+    { q: '“我昨天去图书馆了（ ）”应该填什么标点？', correct: '。', wrong: ['？', '！', '；'], explain: '陈述句结束用句号。' },
+    { q: '“弯弯的月亮像（ ）。”', correct: '小船', wrong: ['太阳', '大地', '房子'], explain: '弯弯的月亮和小船形状相似，是比喻。' },
+    { q: '“落叶像（ ）一样飘下来。”', correct: '蝴蝶', wrong: ['石头', '雨水', '桌子'], explain: '落叶飘落的样子像蝴蝶，是比喻。' },
+    { q: '“（ ）天气很冷，（ ）他仍然坚持跑步。”填哪组词？', correct: '虽然……但是……', wrong: ['因为……所以……', '如果……就……', '一边……一边……'], explain: '前后意思转折，用“虽然……但是……”。' },
+    { q: '“（ ）明天下雨，我们（ ）不去公园。”填哪组词？', correct: '如果……就……', wrong: ['虽然……但是……', '一边……一边……', '不但……而且……'], explain: '表示假设，用“如果……就……”。' },
+    { q: '“他（ ）唱歌，（ ）跳舞。”填哪组词？', correct: '一边……一边……', wrong: ['因为……所以……', '虽然……但是……', '如果……就……'], explain: '两个动作同时进行，用“一边……一边……”。' },
+    { q: '“小明把作业写完了。”改成“被”字句是？', correct: '作业被小明写完了。', wrong: ['小明被作业写完了。', '作业把小明写完了。', '作业被写完了小明。'], explain: '“把”字句改成“被”字句，动作承受者放到前面。' },
+    { q: '“妹妹把花瓶打破了。”改成“被”字句是？', correct: '花瓶被妹妹打破了。', wrong: ['妹妹被花瓶打破了。', '花瓶把妹妹打破了。', '妹妹被打破了花瓶。'], explain: '花瓶是动作承受者，放在“被”前面。' },
+    { q: '“小鸟在树上唱歌。”缩句后是？', correct: '小鸟唱歌。', wrong: ['小鸟在树上。', '在树上唱歌。', '小鸟树唱歌。'], explain: '去掉“在树上”这个地点，保留谁做什么。' },
+    { q: '“勤劳的蜜蜂在花丛中采蜜。”缩句后是？', correct: '蜜蜂采蜜。', wrong: ['蜜蜂在花丛中。', '勤劳的蜜蜂采蜜。', '花丛中采蜜。'], explain: '去掉修饰语，保留“蜜蜂采蜜”。' },
+    { q: '“难道我们不应该保护小动物吗？”意思是？', correct: '我们应该保护小动物。', wrong: ['我们不应该保护小动物。', '我们保护不了小动物。', '小动物保护我们。'], explain: '反问句表示肯定的意思。' },
+    { q: '“他把书包整理得整整齐齐。”这句话主要写什么？', correct: '他整理书包', wrong: ['书包很重', '他去上学', '书包是新的'], explain: '句子写的是“他整理书包”这件事。' },
+  ];
+
+  const READING_A = [
+    { q: '《小蝌蚪找妈妈》中，小蝌蚪先长出什么？', correct: '后腿', wrong: ['前腿', '尾巴', '翅膀'], explain: '小蝌蚪先长出两条后腿，再长出两条前腿。' },
+    { q: '《小蝌蚪找妈妈》中，小蝌蚪看见乌龟有四条腿，把谁当成了妈妈？', correct: '乌龟', wrong: ['鲤鱼', '鸭子', '青蛙'], explain: '小蝌蚪看见乌龟有四条腿，就追上去叫妈妈。' },
+    { q: '《我是什么》中，“我”会变成什么？', correct: '云、雨、冰雹、雪', wrong: ['树、花、草', '风、雷、电', '山、河、海'], explain: '水会变成汽、云，再变成雨、冰雹、雪。' },
+    { q: '《植物妈妈有办法》中，蒲公英靠什么传播种子？', correct: '风', wrong: ['动物', '太阳', '水流'], explain: '蒲公英的种子像降落伞，风一吹就飘走了。' },
+    { q: '《植物妈妈有办法》中，苍耳靠什么传播种子？', correct: '动物', wrong: ['风', '太阳', '水流'], explain: '苍耳种子有带刺的壳，会挂在动物皮毛上。' },
+    { q: '《树之歌》中，哪一种树的叶子像手掌？', correct: '梧桐', wrong: ['杨树', '松树', '柏树'], explain: '梧桐树叶像手掌。' },
+    { q: '《树之歌》中，哪一种树秋天叶子会变红？', correct: '枫树', wrong: ['松树', '柏树', '木棉'], explain: '枫树秋天叶儿红。' },
+    { q: '《田家四季歌》中，农民伯伯在秋季做什么？', correct: '稻上场', wrong: ['播种', '采桑', '堆雪人'], explain: '秋季稻子成熟，稻谷上场。' },
+    { q: '《玲玲的画》告诉我们什么道理？', correct: '遇到坏事动脑筋，可能变成好事', wrong: ['画画一定要画得很快', '比赛一定要得第一', '做错事不要告诉别人'], explain: '玲玲在弄脏的地方画了一只小花狗，画反而更好了。' },
+    { q: '《坐井观天》中，青蛙认为天有多大？', correct: '井口那么大', wrong: ['无边无际', '像大海一样', '像树叶一样'], explain: '青蛙坐在井里，只能看见井口那么大的天。' },
+    { q: '《寒号鸟》中，寒号鸟最后怎么样了？', correct: '冻死了', wrong: ['盖了新窝', '飞去南方', '和喜鹊做朋友'], explain: '寒号鸟不听劝告，得过且过，最后冻死了。' },
+    { q: '《我要的是葫芦》中，葫芦为什么都落了？', correct: '叶子上的蚜虫没有治', wrong: ['水浇得太多', '太阳晒得太久', '葫芦长得太小'], explain: '他不听劝，不治叶子上的蚜虫，葫芦最后都落了。' },
+    { q: '《大禹治水》中，大禹治水的方法是什么？', correct: '疏导', wrong: ['堵住', '把水喝掉', '搬家'], explain: '大禹用疏导的办法，把洪水引到大海里。' },
+    { q: '《朱德的扁担》中，大家为什么把扁担藏起来？', correct: '想让朱德休息', wrong: ['扁担坏了', '扁担太短', '想自己用'], explain: '大家心疼朱德，不想让他再挑粮。' },
+    { q: '《狐假虎威》中，狐狸借着谁的威风吓跑百兽？', correct: '老虎', wrong: ['狮子', '大象', '狼'], explain: '狐狸走在老虎前面，百兽害怕老虎，都跑了。' },
+    { q: '《纸船和风筝》中，松鼠和小熊用什么做朋友？', correct: '纸船和风筝', wrong: ['树叶和石头', '气球和风车', '糖果和饼干'], explain: '松鼠折纸船，小熊做风筝，它们成了好朋友。' },
+    { q: '《风娃娃》中，风娃娃做的好事是？', correct: '吹风车、吹帆船', wrong: ['吹跑风筝', '吹掉衣服', '吹折小树'], explain: '风娃娃帮风车抽水、帮帆船行驶，是好事。' },
+    { q: '《难忘的泼水节》写的是哪个民族的节日？', correct: '傣族', wrong: ['汉族', '蒙古族', '藏族'], explain: '泼水节是傣族的传统节日。' },
+  ];
+
+  const READING_B = [
+    { q: '《找春天》中，春天像什么？', correct: '害羞的小姑娘', wrong: ['勇敢的小男孩', '慈祥的老爷爷', '忙碌的农民'], explain: '课文把春天比作害羞的小姑娘。' },
+    { q: '《开满鲜花的小路》中，小路上为什么开满鲜花？', correct: '花籽漏在路上', wrong: ['有人种花', '风吹来花', '雨下得很大'], explain: '长颈鹿大叔寄来的花籽漏在路上，春天开出了鲜花。' },
+    { q: '《雷锋叔叔，你在哪里》赞美了雷锋的什么品质？', correct: '乐于助人', wrong: ['勇敢打仗', '认真学习', '勤俭节约'], explain: '雷锋叔叔帮助迷路的孩子、背着年迈的大娘。' },
+    { q: '《千人糕》告诉我们什么？', correct: '一块糕要经过很多人的劳动', wrong: ['糕很好吃', '做糕很简单', '糕是天上掉下来的'], explain: '米糕要经过种稻、磨粉、蒸制等很多工序。' },
+    { q: '《一匹出色的马》中，“马”其实是什么？', correct: '一根柳枝', wrong: ['一匹真马', '一辆自行车', '一把椅子'], explain: '爸爸把柳枝递给妹妹，妹妹把它当成马骑回家。' },
+    { q: '《彩色的梦》中，梦是用什么画出来的？', correct: '彩色铅笔', wrong: ['水彩笔', '粉笔', '毛笔'], explain: '课文写彩色铅笔在纸上画出了彩色的梦。' },
+    { q: '《枫树上的喜鹊》中，喜鹊阿姨教喜鹊弟弟什么？', correct: '学拼音、看日出', wrong: ['学游泳', '学种树', '学跳舞'], explain: '喜鹊阿姨教喜鹊弟弟学拼音字母，还一起看日出。' },
+    { q: '《沙滩上的童话》中，孩子们在沙滩上做什么？', correct: '救公主', wrong: ['堆城堡比赛', '捡贝壳', '学游泳'], explain: '孩子们在沙滩上挖地道，编了一个救公主的童话。' },
+    { q: '《亡羊补牢》告诉我们什么？', correct: '出了问题及时补救还不晚', wrong: ['羊跑了就不要了', '修羊圈没有用', '狼很聪明'], explain: '羊丢了以后修好羊圈，还不算晚。' },
+    { q: '《揠苗助长》中，那个人为什么把禾苗拔高？', correct: '想让禾苗快长', wrong: ['想除草', '想浇水', '想收割'], explain: '他嫌禾苗长得慢，把禾苗拔高，结果禾苗都枯死了。' },
+    { q: '《画杨桃》告诉我们什么？', correct: '看角度不同，样子可能不同', wrong: ['杨桃很好吃', '画画要画得快', '不要听老师的话'], explain: '从不同角度观察，杨桃的样子不一样。' },
+    { q: '《小马过河》中，小马最后明白了什么？', correct: '要自己试一试', wrong: ['河水很深', '河水很浅', '妈妈说得都不对'], explain: '老牛说浅，松鼠说深，小马自己试了才知道。' },
+    { q: '《雷雨》中，雷雨前先出现什么？', correct: '乌云', wrong: ['彩虹', '太阳', '白云'], explain: '雷雨前乌云压下来，接着刮大风、闪电、打雷。' },
+    { q: '《要是你在野外迷了路》中，中午的太阳在哪个方向？', correct: '南方', wrong: ['北方', '东方', '西方'], explain: '中午太阳在南边，树影指向北方。' },
+    { q: '《大象的耳朵》中，大象最后为什么让耳朵耷拉着？', correct: '耷拉着能保护耳朵', wrong: ['这样更好看', '别人让他这样', '耳朵生病了'], explain: '大象发现耷拉着的耳朵能挡住小虫，保护自己。' },
+    { q: '《蜘蛛开店》中，蜘蛛最后为什么跑回网上？', correct: '蜈蚣脚太多，袜子太难织', wrong: ['商店关门了', '没有顾客', '他生病了'], explain: '蜘蛛卖袜子，来的顾客是四十二只脚的蜈蚣，他织不完就跑回去了。' },
+    { q: '《青蛙卖泥塘》中，泥塘最后为什么变美了？', correct: '青蛙种草、引水、栽树、修路', wrong: ['下了一场大雨', '别人送来了花', '泥塘自己变干净了'], explain: '青蛙听了大家的建议，把泥塘改造得很美。' },
+    { q: '《小毛虫》中，小毛虫最后变成了什么？', correct: '蝴蝶', wrong: ['蜜蜂', '蜻蜓', '飞蛾'], explain: '小毛虫编织茧，最后变成美丽的蝴蝶。' },
+    { q: '《羿射九日》中，羿为什么射太阳？', correct: '太阳晒得大地受不了', wrong: ['太阳太冷了', '太阳不发光', '太阳太多了不好看'], explain: '十个太阳一起出来，庄稼枯死，羿射下九个，留下一个。' },
+  ];
+
+  const POEMS_2 = [
+    { q: '“墙角数枝梅，凌寒独自开”出自哪首诗？', correct: '《梅花》', wrong: ['《咏柳》', '《江雪》', '《村居》'], explain: '这是王安石《梅花》中的诗句。' },
+    { q: '《梅花》的作者是？', correct: '王安石', wrong: ['李白', '杜甫', '贺知章'], explain: '《梅花》是宋代王安石写的。' },
+    { q: '“欲穷千里目”的下一句是？', correct: '更上一层楼', wrong: ['黄河入海流', '白日依山尽', '疑是银河落九天'], explain: '《登鹳雀楼》：欲穷千里目，更上一层楼。' },
+    { q: '“飞流直下三千尺”的下一句是？', correct: '疑是银河落九天', wrong: ['遥看瀑布挂前川', '日照香炉生紫烟', '更上一层楼'], explain: '李白《望庐山瀑布》。' },
+    { q: '“千山鸟飞绝，万径人踪灭”写的是哪个季节？', correct: '冬季', wrong: ['春季', '夏季', '秋季'], explain: '《江雪》写的是大雪覆盖、无人踪迹的冬天。' },
+    { q: '“危楼高百尺，手可摘星辰”出自哪首诗？', correct: '《夜宿山寺》', wrong: ['《登鹳雀楼》', '《望庐山瀑布》', '《江雪》'], explain: '这是李白《夜宿山寺》中的诗句。' },
+    { q: '“天苍苍，野茫茫，风吹草低见牛羊”出自？', correct: '《敕勒歌》', wrong: ['《村居》', '《咏柳》', '《绝句》'], explain: '这是北朝民歌《敕勒歌》。' },
+    { q: '“儿童散学归来早，忙趁东风放纸鸢”写的是什么活动？', correct: '放风筝', wrong: ['放牛', '钓鱼', '采莲'], explain: '纸鸢就是风筝，写孩子们放学后放风筝。' },
+    { q: '“不知细叶谁裁出”的下一句是？', correct: '二月春风似剪刀', wrong: ['万条垂下绿丝绦', '碧玉妆成一树高', '拂堤杨柳醉春烟'], explain: '贺知章《咏柳》：不知细叶谁裁出，二月春风似剪刀。' },
+    { q: '“接天莲叶无穷碧”的下一句是？', correct: '映日荷花别样红', wrong: ['风光不与四时同', '毕竟西湖六月中', '两个黄鹂鸣翠柳'], explain: '杨万里《晓出净慈寺送林子方》。' },
+    { q: '“两个黄鹂鸣翠柳”的下一句是？', correct: '一行白鹭上青天', wrong: ['窗含西岭千秋雪', '门泊东吴万里船', '日照香炉生紫烟'], explain: '杜甫《绝句》。' },
+    { q: '“野火烧不尽”的下一句是？', correct: '春风吹又生', wrong: ['一岁一枯荣', '离离原上草', '秋收万颗子'], explain: '白居易《赋得古原草送别》。' },
+    { q: '“春种一粒粟，秋收万颗子”出自哪首诗？', correct: '《悯农》', wrong: ['《村居》', '《咏柳》', '《梅花》'], explain: '这是李绅《悯农》中的诗句。' },
+    { q: '“月黑见渔灯，孤光一点萤”写的是什么时候？', correct: '夜晚', wrong: ['清晨', '中午', '傍晚'], explain: '月黑、渔灯、萤火，都说明是夜晚。' },
+    { q: '《小儿垂钓》中，小孩为什么“遥招手”不说话？', correct: '怕把鱼吓跑', wrong: ['他听不见', '他不认识路', '他在睡觉'], explain: '路人问路，小孩怕说话惊跑鱼，只远远招手。' },
+    { q: '“日照香炉生紫烟”中的“香炉”指什么？', correct: '香炉峰', wrong: ['烧香的炉子', '一座寺庙', '一条河'], explain: '这里的香炉指庐山香炉峰。' },
+  ];
+
+  const ORAL_2 = [
+    { q: '请别人帮忙时，哪种说法更合适？', correct: '请您帮我一下，好吗？', wrong: ['喂，帮我！', '你必须帮我。', '快点过来！'], explain: '请人帮忙要用商量的语气，有礼貌。' },
+    { q: '和同学商量事情时，应该怎么做？', correct: '说清自己的想法，也听别人的意见', wrong: ['只按自己的想法做', '大声打断别人', '不说话'], explain: '商量要互相尊重，说清楚、听完整。' },
+    { q: '向别人道歉时，应该说？', correct: '对不起，我不是故意的。', wrong: ['都是你的错。', '我又没做什么。', '你别管我。'], explain: '道歉要真诚，说清自己的问题。' },
+    { q: '别人向你道歉，你可以说？', correct: '没关系，下次注意就好。', wrong: ['我永远不原谅你。', '你赔我！', '走开！'], explain: '宽容别人，也要提醒下次注意。' },
+    { q: '上课想发言，应该怎么做？', correct: '先举手，老师同意后再说', wrong: ['直接大声说', '站起来打断老师', '和同桌聊天'], explain: '课堂发言要先举手，遵守秩序。' },
+    { q: '写字时，正确的坐姿是？', correct: '头正、身直、臂开、足安', wrong: ['趴在桌子上', '歪着头', '站着写'], explain: '正确坐姿保护视力，也把字写端正。' },
+    { q: '“左宽右窄”的字，书写时要注意什么？', correct: '左边写宽一些，右边写窄一些', wrong: ['左右一样宽', '左边写窄一些', '只写左边'], explain: '左右结构的字要先观察宽窄比例。' },
+    { q: '讲故事时，怎样让别人听得清楚？', correct: '声音响亮，按顺序说', wrong: ['声音很小，跳着说', '只说结尾', '一直笑不说话'], explain: '讲故事要声音合适、有条理。' },
+    { q: '看到同学乱扔垃圾，你应该？', correct: '提醒他捡起来，并说明道理', wrong: ['假装没看见', '也扔一个', '大声嘲笑他'], explain: '爱护环境，礼貌提醒。' },
+    { q: '借同学的东西，用完后应该？', correct: '及时归还并说谢谢', wrong: ['一直不还', '弄坏了也不说', '转借给别人'], explain: '借东西要守信用，及时归还。' },
+    { q: '和家长说话时，哪种语气更好？', correct: '妈妈，我想和您商量一件事。', wrong: ['你必须答应我！', '我不管，我就要！', '别烦我！'], explain: '和家人说话也要有礼貌、用商量语气。' },
+    { q: '写话时，先做什么比较好？', correct: '先想清楚写什么，再按顺序写', wrong: ['想到哪写到哪', '只写一个词', '先写标点'], explain: '写话前先想清楚内容，再按顺序表达。' },
+  ];
+
+  /* ---------- 英语：教育部课标一级话题（二年级） ---------- */
+
+  const englishUnits = [
+    {
+      id: 'en2-u1', title: 'Unit 1 School life', short: '校园生活', level: '二年级 · 课标话题 1',
+      words: [
+        { en: 'classroom', zh: '教室' }, { en: 'playground', zh: '操场' }, { en: 'library', zh: '图书馆' },
+        { en: 'blackboard', zh: '黑板' }, { en: 'computer', zh: '电脑' }, { en: 'desk', zh: '书桌' },
+        { en: 'chair', zh: '椅子' }, { en: 'window', zh: '窗户' }, { en: 'door', zh: '门' },
+        { en: 'clean', zh: '干净的' },
+      ],
+    },
+    {
+      id: 'en2-u2', title: 'Unit 2 My family', short: '家人与亲情', level: '二年级 · 课标话题 2',
+      words: [
+        { en: 'parents', zh: '父母' }, { en: 'grandparents', zh: '祖父母' }, { en: 'uncle', zh: '叔叔；舅舅' },
+        { en: 'aunt', zh: '阿姨；姑姑' }, { en: 'cousin', zh: '堂（表）兄弟姐妹' }, { en: 'home', zh: '家' },
+        { en: 'love', zh: '爱' }, { en: 'help', zh: '帮助' }, { en: 'together', zh: '一起' },
+        { en: 'photo', zh: '照片' },
+      ],
+    },
+    {
+      id: 'en2-u3', title: 'Unit 3 My body', short: '身体部位', level: '二年级 · 课标话题 3',
+      words: [
+        { en: 'head', zh: '头' }, { en: 'hair', zh: '头发' }, { en: 'eye', zh: '眼睛' },
+        { en: 'ear', zh: '耳朵' }, { en: 'nose', zh: '鼻子' }, { en: 'mouth', zh: '嘴' },
+        { en: 'arm', zh: '手臂' }, { en: 'hand', zh: '手' }, { en: 'leg', zh: '腿' },
+        { en: 'foot', zh: '脚' },
+      ],
+    },
+    {
+      id: 'en2-u4', title: 'Unit 4 Food and drinks', short: '食物与饮料', level: '二年级 · 课标话题 4',
+      words: [
+        { en: 'rice', zh: '米饭' }, { en: 'bread', zh: '面包' }, { en: 'egg', zh: '鸡蛋' },
+        { en: 'fish', zh: '鱼' }, { en: 'meat', zh: '肉' }, { en: 'soup', zh: '汤' },
+        { en: 'juice', zh: '果汁' }, { en: 'water', zh: '水' }, { en: 'breakfast', zh: '早餐' },
+        { en: 'lunch', zh: '午餐' },
+      ],
+    },
+    {
+      id: 'en2-u5', title: 'Unit 5 Animals', short: '动物世界', level: '二年级 · 课标话题 5',
+      words: [
+        { en: 'panda', zh: '熊猫' }, { en: 'tiger', zh: '老虎' }, { en: 'giraffe', zh: '长颈鹿' },
+        { en: 'zebra', zh: '斑马' }, { en: 'sheep', zh: '绵羊' }, { en: 'horse', zh: '马' },
+        { en: 'chicken', zh: '小鸡' }, { en: 'duck', zh: '鸭子' }, { en: 'frog', zh: '青蛙' },
+        { en: 'turtle', zh: '乌龟' },
+      ],
+    },
+    {
+      id: 'en2-u6', title: 'Unit 6 Weather and seasons', short: '天气与季节', level: '二年级 · 课标话题 6',
+      words: [
+        { en: 'sunny', zh: '晴朗的' }, { en: 'rainy', zh: '下雨的' }, { en: 'windy', zh: '刮风的' },
+        { en: 'cloudy', zh: '多云的' }, { en: 'snowy', zh: '下雪的' }, { en: 'hot', zh: '热的' },
+        { en: 'cold', zh: '冷的' }, { en: 'warm', zh: '温暖的' }, { en: 'cool', zh: '凉爽的' },
+        { en: 'spring', zh: '春天' },
+      ],
+    },
+    {
+      id: 'en2-u7', title: 'Unit 7 Clothes', short: '衣服与穿着', level: '二年级 · 课标话题 7',
+      words: [
+        { en: 'shirt', zh: '衬衫' }, { en: 'T-shirt', zh: 'T 恤衫' }, { en: 'skirt', zh: '短裙' },
+        { en: 'dress', zh: '连衣裙' }, { en: 'coat', zh: '外套' }, { en: 'hat', zh: '帽子' },
+        { en: 'shoes', zh: '鞋子' }, { en: 'socks', zh: '袜子' }, { en: 'trousers', zh: '裤子' },
+        { en: 'wear', zh: '穿；戴' },
+      ],
+    },
+    {
+      id: 'en2-u8', title: 'Unit 8 My day', short: '日常活动', level: '二年级 · 课标话题 8',
+      words: [
+        { en: 'get up', zh: '起床' }, { en: 'go to school', zh: '去上学' }, { en: 'have lunch', zh: '吃午饭' },
+        { en: 'do homework', zh: '做作业' }, { en: 'watch TV', zh: '看电视' }, { en: 'go to bed', zh: '上床睡觉' },
+        { en: 'run', zh: '跑' }, { en: 'jump', zh: '跳' }, { en: 'swim', zh: '游泳' },
+        { en: 'sing', zh: '唱歌' },
+      ],
+    },
+  ];
+
+  /* ---------- 二年级首页文案 ---------- */
+
+  const subjects = [
+    {
+      id: 'math',
+      title: '数学',
+      subtitle: '100 以内加减 · 表内乘除法',
+      symbol: '×',
+      tone: 'orange',
+      intro: '人教版二年级上册、下册：100 以内加减法、表内乘法、表内除法、混合运算、万以内数、长度与时间。',
+      tips: [
+        '每天 10 分钟：先练 100 以内加减，再练乘法口诀。',
+        '乘法口诀要横着背、竖着背，还要会倒着用。',
+        '有余数的除法，记住“余数一定比除数小”。',
+        '长度和时间多联系生活：量一量桌子，看一看钟表。',
+      ],
+    },
+    {
+      id: 'chinese',
+      title: '语文',
+      subtitle: '识字、词语、阅读、古诗',
+      symbol: '汉',
+      tone: 'pink',
+      intro: '统编版二年级上册、下册：识字写字、词语积累、课文阅读、古诗和口语交际。',
+      tips: [
+        '每天认 5-8 个生字，先读准音，再组两个词。',
+        '多音字放进词语里记，例如“长大”和“长短”。',
+        '朗读课文时注意停顿和语气，读完说一说讲了什么。',
+        '古诗先读通、再背熟，最后想一想诗里的画面。',
+      ],
+    },
+    {
+      id: 'english',
+      title: '英语',
+      subtitle: '课标话题 · 家庭 食物 天气',
+      symbol: 'A',
+      tone: 'blue',
+      intro: '教育部《义务教育英语课程标准（2022年版）》一级话题：学校、家庭、身体、食物、动物、天气、衣服和日常活动。',
+      tips: [
+        '每天 5 个单词，指着实物或图片说。',
+        '先听说、再认读，不急着默写。',
+        '用单词说短句：I like pandas. It is sunny.',
+        '把单词放进生活场景：吃饭时说 rice、egg、water。',
+      ],
+    },
+  ];
+
+  return {
+    mathTopics,
+    mathOrder,
+    mathCombos,
+    chinese: {
+      hanzi1: HANZI_1,
+      hanzi2: HANZI_2,
+      pinyin: PINYIN_2,
+      writing: WRITING_2,
+      words: WORDS_2,
+      sentences: SENTENCES_2,
+      readingA: READING_A,
+      readingB: READING_B,
+      poems: POEMS_2,
+      oral: ORAL_2,
+    },
+    englishUnits,
+    subjects,
+  };
+})();
+
+
+// 本地版：一年级 + 二年级，数学、语文、英语。离线可用，成绩保存在本机。
 // 计分：第一次答对 10 分，第二次答对 5 分，答错 0 分，单组满分 100。
 (function () {
   'use strict';
@@ -4281,7 +4957,9 @@ return { CATEGORIES, ITEMS };
   const ADVANCE_DELAY = 720;
   const MAX_DIGITS = 3;
   const STORAGE_KEY = 'ace.offline.progress.v2';
+  const STORAGE_KEY_G2 = 'ace.offline.progress.v2.g2';
   const LEGACY_KEY = 'ace.offline.progress.v1';
+  const GRADE_KEY = 'ace.grade.v1';
   const PLAYER_KEY = 'ace.offline.player.v1';
   const SOUND_KEY = 'ace.sound.v1';
   const TOPIC_TIMER_KEY = 'ace.topic.timer.v2';
@@ -4291,6 +4969,7 @@ return { CATEGORIES, ITEMS };
   const TIMER_OPTIONS = [0, 60, 180, 300];
 
   const $ = (id) => document.getElementById(id);
+  const G2 = window.AceGrade2Data || {};
 
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -4571,8 +5250,8 @@ return { CATEGORIES, ITEMS };
 
   function subjectOfTopic(id) {
     if (TOPIC_MAP[id]?.subject) return TOPIC_MAP[id].subject;
-    if (id.startsWith('cn-')) return 'chinese';
-    if (id.startsWith('en-')) return 'english';
+    if (id.startsWith('cn-') || id.startsWith('cn2-')) return 'chinese';
+    if (id.startsWith('en-') || id.startsWith('en2-')) return 'english';
     return 'math';
   }
 
@@ -4760,7 +5439,7 @@ return { CATEGORIES, ITEMS };
   });
 
 
-  for (const unit of EN_UNITS) {
+  function registerEnglishUnit(unit) {
     addTopic({
       id: unit.id,
       subject: 'english',
@@ -4775,19 +5454,21 @@ return { CATEGORIES, ITEMS };
           return choiceQuestion(
             `“${word.zh}” 用英语怎么说？`,
             word.en,
-            sampleWrong(unit.words.map((w) => w.en), word.en, 3),
+            unit.words.map((w) => w.en),
             `${word.zh} = ${word.en}`,
           );
         }
         return choiceQuestion(
           `“${word.en}” 是什么意思？`,
           word.zh,
-          sampleWrong(unit.words.map((w) => w.zh), word.zh, 3),
+          unit.words.map((w) => w.zh),
           `${word.en} = ${word.zh}`,
         );
       },
     });
   }
+
+  for (const unit of EN_UNITS) registerEnglishUnit(unit);
 
 
   /* ---------- 数学组合 ---------- */
@@ -4822,6 +5503,7 @@ return { CATEGORIES, ITEMS };
       symbol: '综',
       tone: 'orange',
       level: '一年级 · 组合练习',
+      combo: true,
       make: () => {
         const source = pick(combo.members);
         const question = TOPIC_MAP[source].make();
@@ -4838,6 +5520,7 @@ return { CATEGORIES, ITEMS };
     symbol: '选',
     tone: 'orange',
     level: '一年级 · 组合练习',
+    combo: true,
     members: [],
     make: () => {
       const pool = TOPIC_MAP['math-custom'].members.length
@@ -4849,7 +5532,106 @@ return { CATEGORIES, ITEMS };
     },
   });
 
-  const SUBJECTS = [
+  /* ---------- 二年级题目的注册 ---------- */
+
+  for (const id of G2.mathOrder || []) {
+    const source = G2.mathTopics[id];
+    addTopic({
+      id,
+      subject: 'math',
+      title: source.title,
+      short: source.short,
+      symbol: source.symbol,
+      tone: source.tone,
+      level: source.level,
+      make: () => {
+        if (source.bank) {
+          const item = pick(source.bank);
+          return choiceQuestion(item.q, item.correct, item.wrong, item.explain);
+        }
+        const question = source.make();
+        return {
+          kind: question.kind || 'math',
+          display: question.display,
+          answer: question.answer,
+          key: question.key || question.display,
+        };
+      },
+    });
+  }
+
+  for (const combo of G2.mathCombos || []) {
+    addTopic({
+      id: combo.id,
+      subject: 'math',
+      title: combo.title,
+      short: combo.short,
+      symbol: '综',
+      tone: 'orange',
+      level: '二年级 · 组合练习',
+      combo: true,
+      members: combo.members,
+      make: () => {
+        const source = pick(combo.members);
+        const question = TOPIC_MAP[source].make();
+        return { ...question, source };
+      },
+    });
+  }
+
+  addTopic({
+    id: 'g2-custom',
+    subject: 'math',
+    title: '自选组合',
+    short: '自己勾选题型，生成 10 题',
+    symbol: '选',
+    tone: 'orange',
+    level: '二年级 · 组合练习',
+    combo: true,
+    members: [],
+    make: () => {
+      const pool = TOPIC_MAP['g2-custom'].members.length
+        ? TOPIC_MAP['g2-custom'].members
+        : G2.mathOrder;
+      const source = pick(pool);
+      const question = TOPIC_MAP[source].make();
+      return { ...question, source };
+    },
+  });
+
+  const G2_CN = G2.chinese || {};
+  addHanziTopic({
+    id: 'cn2-hanzi-1',
+    title: '识字（上）',
+    short: '小蝌蚪、树之歌、田家四季',
+    level: '二年级 · 上册识字',
+    list: G2_CN.hanzi1 || [],
+  });
+  addHanziTopic({
+    id: 'cn2-hanzi-2',
+    title: '识字（下）',
+    short: '古诗、找春天、寓言二则',
+    level: '二年级 · 下册识字',
+    list: G2_CN.hanzi2 || [],
+  });
+
+  const g2Banks = [
+    ['cn2-pinyin', '多音字与轻声', '长、行、乐、觉怎么读', '拼', '二年级 · 多音字', G2_CN.pinyin],
+    ['cn2-writing', '写字与笔画', '笔画数、结构和书写提示', '写', '二年级 · 写字', G2_CN.writing],
+    ['cn2-words', '词语积累', '量词、近反义词、AABB', '词', '二年级 · 词语', G2_CN.words],
+    ['cn2-sentences', '句子与标点', '标点、比喻、关联词、缩句', '句', '二年级 · 句子', G2_CN.sentences],
+    ['cn2-reading-a', '课文理解（上）', '小蝌蚪、坐井观天、狐假虎威', '读', '二年级 · 上册课文', G2_CN.readingA],
+    ['cn2-reading-b', '课文理解（下）', '找春天、小马过河、雷雨', '读', '二年级 · 下册课文', G2_CN.readingB],
+    ['cn2-poems', '古诗', '梅花、登鹳雀楼、咏柳、绝句', '诗', '二年级 · 日积月累', G2_CN.poems],
+    ['cn2-oral', '口语与书写', '商量、道歉、讲故事', '说', '二年级 · 语文园地', G2_CN.oral],
+  ];
+  for (const [id, title, short, symbol, level, bank] of g2Banks) {
+    addBankTopic({ id, title, short, symbol, level, bank: bank || [] });
+  }
+
+  for (const unit of G2.englishUnits || []) registerEnglishUnit(unit);
+
+  const G1_SUBJECTS = [
     {
       id: 'math',
       title: '数学',
@@ -4894,16 +5676,13 @@ return { CATEGORIES, ITEMS };
     },
   ];
 
-  const SUBJECT_TOPICS = {
+  const G1_SUBJECT_TOPICS = {
     math: [...TOPIC_ORDER, 'math-combo-1', 'math-combo-2', 'math-combo-3', 'math-custom'],
     chinese: ['cn-initials', 'cn-finals', 'cn-tones', 'cn-blend', 'cn-hanzi-1', 'cn-hanzi-2', 'cn-writing', 'cn-reading-a', 'cn-reading-b', 'cn-poems', 'cn-oral'],
     english: EN_UNITS.map((unit) => unit.id),
   };
 
-  const SUBJECT_MAP = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
-
-  /* 小游戏用到的题库数据（只读）。 */
-  window.AceGameData = {
+  const G1_GAME_DATA = {
     mathTopics: {
       add10: TOPIC_MAP.add10,
       sub10: TOPIC_MAP.sub10,
@@ -4914,9 +5693,88 @@ return { CATEGORIES, ITEMS };
     },
     hanzi: [...HANZI_1, ...HANZI_2].map(({ char, pinyin }) => ({ char, pinyin })),
     words: EN_UNITS.flatMap((unit) => unit.words),
+    bubble: { easy: ['mix10'], hard: ['mix20'], max: 30, delta: 4 },
   };
 
+  const G2_SUBJECT_TOPICS = {
+    math: [...(G2.mathOrder || []), ...(G2.mathCombos || []).map((combo) => combo.id), 'g2-custom'],
+    chinese: ['cn2-hanzi-1', 'cn2-hanzi-2', ...g2Banks.map(([id]) => id)],
+    english: (G2.englishUnits || []).map((unit) => unit.id),
+  };
+
+  const G2_GAME_DATA = {
+    mathTopics: Object.fromEntries((G2.mathOrder || []).map((id) => [id, TOPIC_MAP[id]])),
+    hanzi: [...(G2_CN.hanzi1 || []), ...(G2_CN.hanzi2 || [])].map(({ char, pinyin }) => ({ char, pinyin })),
+    words: (G2.englishUnits || []).flatMap((unit) => unit.words),
+    bubble: {
+      easy: ['g2-add100', 'g2-sub100'],
+      hard: ['g2-mul', 'g2-div', 'g2-mix'],
+      max: 100,
+      delta: 8,
+    },
+  };
+
+  const GRADE_CONFIG = {
+    1: {
+      grade: 1,
+      label: '一年级',
+      subjects: G1_SUBJECTS,
+      subjectTopics: G1_SUBJECT_TOPICS,
+      mathOrder: TOPIC_ORDER,
+      customId: 'math-custom',
+      gameData: G1_GAME_DATA,
+    },
+    2: {
+      grade: 2,
+      label: '二年级',
+      subjects: G2.subjects || G1_SUBJECTS,
+      subjectTopics: G2_SUBJECT_TOPICS,
+      mathOrder: G2.mathOrder || TOPIC_ORDER,
+      customId: 'g2-custom',
+      gameData: G2_GAME_DATA,
+    },
+  };
+
+  let SUBJECTS = G1_SUBJECTS;
+  let SUBJECT_TOPICS = G1_SUBJECT_TOPICS;
+  let SUBJECT_MAP = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
+  let ACTIVE_MATH_ORDER = TOPIC_ORDER;
+  let ACTIVE_CUSTOM_ID = 'math-custom';
+
+  function applyGradeConfig(grade) {
+    const config = GRADE_CONFIG[grade] || GRADE_CONFIG[1];
+    SUBJECTS = config.subjects;
+    SUBJECT_TOPICS = config.subjectTopics;
+    SUBJECT_MAP = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
+    ACTIVE_MATH_ORDER = config.mathOrder;
+    ACTIVE_CUSTOM_ID = config.customId;
+    window.AceGrade = { current: config.grade, label: config.label };
+    window.AceGameData = config.gameData;
+  }
+
   /* ---------- 状态与存储 ---------- */
+
+  function readGrade() {
+    try {
+      return Number(localStorage.getItem(GRADE_KEY)) === 2 ? 2 : 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  function writeGrade(grade) {
+    try {
+      localStorage.setItem(GRADE_KEY, String(grade));
+    } catch {
+      // 忽略
+    }
+  }
+
+  let currentGrade = readGrade();
+
+  function progressKey() {
+    return currentGrade === 2 ? STORAGE_KEY_G2 : STORAGE_KEY;
+  }
 
   const els = {
     homeView: $('homeView'),
@@ -4958,6 +5816,14 @@ return { CATEGORIES, ITEMS };
     mathPickerCancel: $('mathPickerCancel'),
     mathPickerStart: $('mathPickerStart'),
     subjectGrid: $('subjectGrid'),
+    gradeSwitch: $('gradeSwitch'),
+    docTitle: $('docTitle'),
+    metaDescription: $('metaDescription'),
+    brandSub: $('brandSub'),
+    heroEyebrow: $('heroEyebrow'),
+    heroLead: $('heroLead'),
+    aboutSource: $('aboutSource'),
+    footerText: $('footerText'),
     heroStats: $('heroStats'),
     storageNote: $('storageNote'),
     playerName: $('playerName'),
@@ -5000,6 +5866,7 @@ return { CATEGORIES, ITEMS };
   };
 
   const state = {
+    grade: currentGrade,
     subjectId: null,
     topicId: null,
     questions: [],
@@ -5122,22 +5989,24 @@ return { CATEGORIES, ITEMS };
 
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(progressKey());
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') return normalizeProgress(parsed);
       }
-      const legacyRaw = localStorage.getItem(LEGACY_KEY);
-      if (legacyRaw) {
-        const legacy = JSON.parse(legacyRaw);
-        if (legacy && typeof legacy === 'object') {
-          const migrated = migrateLegacy(legacy);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-          } catch {
-            // ignore
+      if (currentGrade === 1) {
+        const legacyRaw = localStorage.getItem(LEGACY_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (legacy && typeof legacy === 'object') {
+            const migrated = migrateLegacy(legacy);
+            try {
+              localStorage.setItem(progressKey(), JSON.stringify(migrated));
+            } catch {
+              // ignore
+            }
+            return migrated;
           }
-          return migrated;
         }
       }
       return emptyProgress();
@@ -5150,11 +6019,25 @@ return { CATEGORIES, ITEMS };
   function saveProgress() {
     if (!storageOk) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      localStorage.setItem(progressKey(), JSON.stringify(progress));
     } catch {
       storageOk = false;
       updateStorageNote();
     }
+  }
+
+  function switchGrade(grade) {
+    const next = Number(grade) === 2 ? 2 : 1;
+    if (next === currentGrade) return;
+    saveProgress();
+    stopRound();
+    window.AceGames?.stop();
+    currentGrade = next;
+    state.grade = next;
+    writeGrade(next);
+    applyGradeConfig(next);
+    progress = loadProgress();
+    showHome();
   }
 
   function updateStorageNote() {
@@ -5227,7 +6110,7 @@ return { CATEGORIES, ITEMS };
       const source = question.source || topicId;
       const key = `${source}|${question.key}`;
       const snapshot = reviewSnapshot(question, item, subjectId, source);
-      const isMath = source.startsWith('math') || (TOPIC_MAP[source]?.subject || subjectId) === 'math';
+      const isMath = (TOPIC_MAP[source]?.subject || subjectId) === 'math';
       const slow = isMath && !inReview && (item.seconds || 0) >= SLOW_SECONDS;
       const cleared = item.correct || (inReview && item.resolved);
       if (slow) {
@@ -5350,7 +6233,43 @@ return { CATEGORIES, ITEMS };
     return answered ? Math.round((progress.totals.correct / answered) * 100) : 0;
   }
 
+  function renderChrome() {
+    const isG2 = currentGrade === 2;
+    if (els.docTitle) els.docTitle.textContent = `Ace 学习乐园 · ${isG2 ? '二年级' : '一年级'}`;
+    if (els.metaDescription) {
+      els.metaDescription.setAttribute(
+        'content',
+        isG2
+          ? '二年级语文、数学、英语练习：乘法口诀、阅读、古诗和课标话题，离线可用，成绩保存在本机。'
+          : '一年级语文、数学、英语练习，离线可用，成绩保存在本机。',
+      );
+    }
+    if (els.brandSub) els.brandSub.textContent = `${isG2 ? '二年级' : '一年级'} · 本地版`;
+    if (els.heroEyebrow) els.heroEyebrow.textContent = isG2 ? '二年级 · 上、下册' : '一年级 · 上';
+    if (els.heroLead) {
+      els.heroLead.textContent = isG2
+        ? '数学、语文和英语，按二年级课本顺序练，每天 10 分钟。成绩只保存在这台设备的浏览器里。'
+        : '数学、语文和英语，每天选一样，练 10 分钟。成绩只保存在这台设备的浏览器里，可以截图和同学比一比。';
+    }
+    if (els.aboutSource) {
+      els.aboutSource.textContent = isG2
+        ? '数学参考人教版二年级上、下册；语文参考统编版二年级上、下册；英语参考教育部《义务教育英语课程标准（2022年版）》一级话题。用于家庭复习，不替代课堂和课本。'
+        : '内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。';
+    }
+    if (els.footerText) {
+      els.footerText.textContent = `Ace 学习乐园 · ${isG2 ? '二年级' : '一年级'}本地版 · 数据只在这台设备`;
+    }
+    if (els.gradeSwitch) {
+      for (const button of els.gradeSwitch.querySelectorAll('[data-grade]')) {
+        const active = Number(button.dataset.grade) === currentGrade;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+  }
+
   function renderHome() {
+    renderChrome();
     els.subjectGrid.innerHTML = SUBJECTS.map((subject) => {
       const stats = subjectStats(subject.id);
       const count = SUBJECT_TOPICS[subject.id].length;
@@ -6179,7 +7098,7 @@ return { CATEGORIES, ITEMS };
         topicStats.bestStars = Math.max(topicStats.bestStars || 0, starsFor(correct, questions));
       }
     }
-    if (topicId.startsWith('math-combo') || topicId === 'math-custom') {
+    if (TOPIC_MAP[topicId]?.combo) {
       const comboStats = ensureTopicStats(topicId);
       comboStats.rounds += 1;
       comboStats.questions += questions;
@@ -6393,9 +7312,7 @@ return { CATEGORIES, ITEMS };
     const rawTopics = subjectId === 'all'
       ? ['math', 'chinese', 'english'].flatMap((id) => SUBJECT_TOPICS[id])
       : SUBJECT_TOPICS[subjectId];
-    const topicIds = rawTopics.filter(
-      (id) => !id.startsWith('math-combo') && id !== 'math-custom',
-    );
+    const topicIds = rawTopics.filter((id) => !TOPIC_MAP[id]?.combo);
     const pool = buildChallengePool(topicIds, 200);
 
     window.clearTimeout(state.advanceTimer);
@@ -6510,8 +7427,8 @@ return { CATEGORIES, ITEMS };
   /* ---------- 自选数学组合 ---------- */
 
   function openMathPicker() {
-    const selected = new Set(TOPIC_MAP['math-custom'].members);
-    els.mathPickerList.innerHTML = TOPIC_ORDER.map((id) => {
+    const selected = new Set(TOPIC_MAP[ACTIVE_CUSTOM_ID].members);
+    els.mathPickerList.innerHTML = ACTIVE_MATH_ORDER.map((id) => {
       const topic = TOPIC_MAP[id];
       return `
         <label class="picker-item${selected.has(id) ? ' is-on' : ''}">
@@ -6540,9 +7457,9 @@ return { CATEGORIES, ITEMS };
       window.alert('至少选一个题型。');
       return;
     }
-    TOPIC_MAP['math-custom'].members = selected;
+    TOPIC_MAP[ACTIVE_CUSTOM_ID].members = selected;
     closeMathPicker();
-    startTopic('math-custom');
+    startTopic(ACTIVE_CUSTOM_ID);
   }
 
   /* ---------- 语音模式 ---------- */
@@ -6897,6 +7814,12 @@ return { CATEGORIES, ITEMS };
     updateChallengeSetupUI();
   });
 
+  els.gradeSwitch?.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-grade]');
+    if (!button) return;
+    switchGrade(Number(button.dataset.grade));
+  });
+
   els.subjectGrid.addEventListener('click', (event) => {
     const card = event.target.closest('[data-subject]');
     if (!card) return;
@@ -6908,7 +7831,7 @@ return { CATEGORIES, ITEMS };
     const card = event.target.closest('[data-topic]');
     if (!card) return;
     event.preventDefault();
-    if (card.dataset.topic === 'math-custom') {
+    if (card.dataset.topic === ACTIVE_CUSTOM_ID) {
       openMathPicker();
       return;
     }
@@ -7024,6 +7947,7 @@ return { CATEGORIES, ITEMS };
 
   /* ---------- 启动 ---------- */
 
+  applyGradeConfig(currentGrade);
   buildProgress();
   els.progressTotal.textContent = `共 ${QUESTION_COUNT} 题`;
   syncSoundButton();
@@ -7038,6 +7962,7 @@ return { CATEGORIES, ITEMS };
 (() => {
   const $ = (id) => document.getElementById(id);
   const STORE_KEY = 'ace.games.v1';
+  const STORE_KEY_G2 = 'ace.games.v1.g2';
   const ROUND_SECONDS = 60;
   const PAIRS = 4;
 
@@ -7107,9 +8032,13 @@ return { CATEGORIES, ITEMS };
 
   /* ---------- 最高分存储 ---------- */
 
+  function storeKey() {
+    return window.AceGrade?.current === 2 ? STORE_KEY_G2 : STORE_KEY;
+  }
+
   function readScores() {
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(storeKey());
       const parsed = raw ? JSON.parse(raw) : null;
       return parsed && typeof parsed === 'object' ? parsed : {};
     } catch {
@@ -7131,7 +8060,7 @@ return { CATEGORIES, ITEMS };
       plays: (prev.plays || 0) + 1,
     };
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(scores));
+      localStorage.setItem(storeKey(), JSON.stringify(scores));
     } catch {
       /* 存不了就只在本次生效 */
     }
@@ -7211,6 +8140,7 @@ return { CATEGORIES, ITEMS };
 
   function open() {
     stop();
+    scores = readScores();
     for (const id of ['homeView', 'subjectView', 'practiceView', 'statsView', 'reviewView', 'exploreView']) {
       const view = $(id);
       if (view) view.hidden = true;
@@ -7291,13 +8221,19 @@ return { CATEGORIES, ITEMS };
   let bubbleAnswer = null;
 
   function bubbleTopicId() {
+    const config = data().bubble || {};
+    const pool = game.correct < 4 ? config.easy : config.hard;
+    if (Array.isArray(pool) && pool.length) return pick(pool);
     return game.correct < 4 ? 'mix10' : 'mix20';
   }
 
   function newBubbleQuestion() {
     if (!game.active) return;
     const topics = data().mathTopics || {};
-    const topic = topics[bubbleTopicId()] || topics.mix10;
+    const topic =
+      topics[bubbleTopicId()] ||
+      topics[game.correct < 4 ? 'mix10' : 'mix20'] ||
+      Object.values(topics)[0];
     let question = null;
     for (let attempt = 0; attempt < 30 && !question; attempt += 1) {
       try {
@@ -7314,13 +8250,19 @@ return { CATEGORIES, ITEMS };
   }
 
   function renderBubbles(answer) {
+    const config = data().bubble || {};
+    const max = Number.isFinite(config.max) ? config.max : 30;
+    const span = Number.isFinite(config.delta) ? config.delta : 4;
     const values = [answer];
     let guard = 0;
     while (values.length < 6 && guard < 300) {
       guard += 1;
-      const delta = (1 + Math.floor(Math.random() * 4)) * (Math.random() < 0.5 ? -1 : 1);
+      const delta = (1 + Math.floor(Math.random() * span)) * (Math.random() < 0.5 ? -1 : 1);
       const value = answer + delta;
-      if (value >= 0 && value <= 30 && !values.includes(value)) values.push(value);
+      if (value >= 0 && value <= max && !values.includes(value)) values.push(value);
+    }
+    for (let value = 0; values.length < 6 && value <= max; value += 1) {
+      if (!values.includes(value)) values.push(value);
     }
     shuffle(values);
     els.gameStage.className = 'game-stage bubble-stage';
