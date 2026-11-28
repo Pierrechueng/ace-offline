@@ -2940,14 +2940,20 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
   .grade-option small{display:block;font-size:10px;margin-top:3px;line-height:1.35}
 }
 
-/* 小学老师的小游戏入口（独立页面，新标签打开） */
+/* 老师的小站入口（独立页面，新标签打开） */
 .site-header { flex-wrap: wrap; }
+
+.teacher-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
 
 .teacher-tab {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-left: auto;
   padding: 7px 13px 7px 8px;
   border: 1.5px solid #ecd8c4;
   border-radius: 999px;
@@ -2994,24 +3000,35 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
   color: #98785e;
   white-space: nowrap;
 }
+.teacher-tab--math .teacher-tab-icon {
+  background: #e4efff;
+  color: #2563a8;
+}
 .site-header .offline-badge { margin-left: 6px; }
 
 @media (max-width: 700px) {
   .site-header { row-gap: 9px; }
-  .teacher-tab {
+  .teacher-links {
     order: 3;
     flex-basis: 100%;
     margin-left: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .teacher-tab {
+    width: 100%;
     justify-content: flex-start;
-    padding: 7px 12px 7px 8px;
+    padding: 7px 10px 7px 8px;
   }
   .teacher-tab-copy {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 7px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
   }
-  .teacher-tab-copy strong { font-size: 11.5px; }
-  .teacher-tab-copy small { font-size: 9px; }
+  .teacher-tab-copy strong { font-size: 11px; }
+  .teacher-tab-copy small { font-size: 8.8px; }
   .site-header .offline-badge { margin-left: auto; }
 }
 
@@ -3092,13 +3109,22 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           <small id="brandSub">一年级 · 本地版</small>
         </span>
       </a>
-      <a class="teacher-tab" href="./pinyin-adventure.html" target="_blank" rel="noopener" aria-label="打开小学老师的小游戏：拼音大冒险">
-        <span class="teacher-tab-icon" aria-hidden="true">师</span>
-        <span class="teacher-tab-copy">
-          <strong>小学老师的小游戏</strong>
-          <small>拼音大冒险 ↗</small>
-        </span>
-      </a>
+      <div class="teacher-links" aria-label="老师的小站">
+        <a class="teacher-tab" href="./pinyin-adventure.html" target="_blank" rel="noopener" aria-label="打开小学老师的小游戏：拼音大冒险">
+          <span class="teacher-tab-icon" aria-hidden="true">师</span>
+          <span class="teacher-tab-copy">
+            <strong>小学老师的小游戏</strong>
+            <small>拼音大冒险 ↗</small>
+          </span>
+        </a>
+        <a class="teacher-tab teacher-tab--math" href="https://ae22c90d8a7223db0.app.workbuddy.host/?sharecode=PB24ALMROM" target="_blank" rel="noopener noreferrer" aria-label="打开数学老师的小站：小小口算家闯关乐园（外部网站）">
+          <span class="teacher-tab-icon" aria-hidden="true">数</span>
+          <span class="teacher-tab-copy">
+            <strong>数学老师的小站</strong>
+            <small>小小口算家 · 闯关乐园 ↗</small>
+          </span>
+        </a>
+      </div>
       <span class="offline-badge">无需联网</span>
     </header>
 

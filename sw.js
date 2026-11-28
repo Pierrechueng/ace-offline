@@ -1,5 +1,5 @@
 // 由 scripts/build-offline.mjs 生成，缓存版本随页面内容变化。
-const CACHE = 'ace-offline-7fb11ce287';
+const CACHE = 'ace-offline-8c7ebce70c';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './pinyin-adventure.html'];
 
 self.addEventListener('install', (event) => {
