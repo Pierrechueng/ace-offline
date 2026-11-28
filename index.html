@@ -3095,117 +3095,1254 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
   }
 }
 
+/* Ace 学习乐园 — 首页重设计：一屏仪表盘 */
+
+#homeView {
+  --font-round: "Yuanti SC", "YouYuan", "Hiragino Sans GB", "PingFang SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --h-ink: #26324a;
+  --h-muted: #6f6355;
+  --h-line: #e9dbc6;
+  --h-paper: #fffdf8;
+  --h-orange: #e96b24;
+  --h-orange-deep: #b84a0e;
+  --h-green: #1f8a5b;
+  --h-blue: #2f6fd0;
+  --h-pink: #c63e68;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--h-ink);
+}
+
+#homeView[hidden] {
+  display: none !important;
+}
+
+.page-home {
+  background-color: #fff9ef;
+  background-image:
+    radial-gradient(circle at 7% -4%, rgba(255, 208, 112, 0.34), transparent 34%),
+    radial-gradient(circle at 94% 2%, rgba(128, 188, 255, 0.22), transparent 32%),
+    linear-gradient(180deg, #fff8ea 0%, #fffaf2 46%, #fffdf9 100%);
+  background-attachment: scroll;
+}
+
+/* ---------- 顶栏 ---------- */
+
+#homeView .site-header {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 32px 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#homeView .brand {
+  flex: none;
+  gap: 10px;
+}
+
+#homeView .brand-mark {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 5px 8px rgba(191, 92, 24, 0.2));
+}
+
+#homeView .brand-mark svg {
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+#homeView .brand:hover .brand-mark svg {
+  transform: rotate(-7deg) translateY(-1px);
+}
+
+#homeView .brand-text {
+  display: flex;
+}
+
+#homeView .brand-text small {
+  display: none;
+}
+
+#homeView .brand-text strong {
+  font-family: var(--font-round);
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--h-ink);
+}
+
+#homeView .brand-text small {
+  margin-top: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: #8a7a66;
+}
+
+.header-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grade-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1.5px solid var(--h-line);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 rgba(75, 52, 24, 0.04);
+}
+
+#homeView .grade-option {
+  appearance: none;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #7b6b58;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#homeView .grade-option:hover {
+  background: #fff4e2;
+  color: var(--h-ink);
+}
+
+#homeView .grade-option.is-active {
+  background: var(--h-ink);
+  color: #fff;
+  box-shadow: 0 2px 0 rgba(38, 50, 74, 0.16);
+}
+
+.player-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  padding: 4px 10px 4px 4px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1.5px solid var(--h-line);
+  border-radius: 999px;
+  cursor: text;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.player-chip:focus-within {
+  background: #fff;
+  border-color: #f0a267;
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.14);
+}
+
+.player-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffe2b8;
+  color: #a44e10;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.player-word {
+  font-size: 11px;
+  color: #8a7a66;
+  white-space: nowrap;
+}
+
+#playerName {
+  width: 78px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--h-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+#playerName::placeholder {
+  color: #b4a590;
+  font-weight: 600;
+}
+
+#playerName:focus-visible {
+  outline: 0;
+}
+
+/* ---------- 主区 ---------- */
+
+.home-main {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 32px;
+  flex: 1;
+}
+
+.hero-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  align-items: end;
+  gap: 40px;
+  padding: 26px 0 20px;
+}
+
+.hero-intro h1 {
+  font-family: var(--font-round);
+  font-size: clamp(44px, 4.6vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+  color: var(--h-ink);
+}
+
+.hero-aside {
+  padding-bottom: 4px;
+}
+
+#heroLead {
+  max-width: 36ch;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--h-muted);
+}
+
+.record-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 4px 6px 4px 14px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1.5px dashed #e7d2b6;
+  border-radius: 999px;
+}
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #7a6a57;
+  white-space: nowrap;
+}
+
+.record-item strong {
+  color: var(--h-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.record-item--empty {
+  color: #8b7a66;
+}
+
+.record-sep {
+  width: 1px;
+  height: 14px;
+  background: #e6d4bd;
+}
+
+.record-link {
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--h-orange-deep);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.record-link:hover {
+  background: #ffe9d4;
+}
+
+.record-link:active {
+  transform: translateY(1px);
+}
+
+.record-link span {
+  margin-left: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 三门课 ---------- */
+
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.subject-door {
+  --door-soft: #ffe6cf;
+  --door-ink: #b1440c;
+  --door-paper: #fffaf3;
+  --door-edge: #f1ceac;
+  --door-shadow: #f4d8be;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(300px, 42vh, 378px);
+  padding: 10px;
+  overflow: hidden;
+  background: var(--door-paper);
+  border: 2px solid var(--door-edge);
+  border-radius: 28px;
+  box-shadow: 0 6px 0 var(--door-shadow);
+  color: var(--h-ink);
+  text-decoration: none;
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.subject-door[data-tone="blue"] {
+  --door-soft: #ddebff;
+  --door-ink: #1f5aa6;
+  --door-paper: #f8fbff;
+  --door-edge: #c4dcf7;
+  --door-shadow: #d6e5f6;
+}
+
+.subject-door[data-tone="pink"] {
+  --door-soft: #ffe0e6;
+  --door-ink: #ae3559;
+  --door-paper: #fff9fa;
+  --door-edge: #f4c8d3;
+  --door-shadow: #f5d7de;
+}
+
+.door-art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--door-soft);
+}
+
+.door-art::before {
+  content: "";
+  position: absolute;
+  top: -62px;
+  right: -54px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.door-art::after {
+  content: "";
+  position: absolute;
+  right: -46px;
+  bottom: -78px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.door-symbol {
+  position: relative;
+  z-index: 1;
+  width: clamp(96px, 9vw, 124px);
+  height: clamp(96px, 9vw, 124px);
+  display: grid;
+  place-items: center;
+  border-radius: 30px;
+  background: #fff;
+  color: var(--door-ink);
+  font-family: var(--font-round);
+  font-size: clamp(56px, 6vw, 76px);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 8px 0 rgba(82, 48, 16, 0.1), 0 18px 30px rgba(82, 48, 16, 0.12);
+  transform: rotate(-5deg);
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.door-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 12px 8px;
+}
+
+.door-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.door-title {
+  margin: 0;
+  color: var(--h-ink);
+  font-family: var(--font-round);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.door-sub {
+  min-height: 2.9em;
+  margin: 0;
+  color: #746655;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.door-meta {
+  margin-top: 5px;
+  color: var(--door-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.door-go {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--door-soft);
+  color: var(--door-ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.subject-door:active {
+  transform: translateY(1px);
+  box-shadow: 0 4px 0 var(--door-shadow);
+}
+
+/* ---------- 工具条 ---------- */
+
+.quick-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 18px;
+  padding: 5px;
+  background: rgba(255, 253, 248, 0.88);
+  border: 1.5px solid var(--h-line);
+  border-radius: 22px;
+  box-shadow: 0 3px 0 rgba(96, 67, 30, 0.05);
+}
+
+.quick-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 17px;
+  background: transparent;
+  color: var(--h-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.quick-action:hover {
+  background: #fff3e2;
+}
+
+.quick-action:active {
+  transform: translateY(1px);
+}
+
+.quick-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.quick-icon--timer {
+  background: #fff0de;
+  color: #d95f14;
+}
+
+.quick-icon--review {
+  background: #e2f5ea;
+  color: #1d7f54;
+}
+
+.quick-icon--games {
+  background: #ffe5e9;
+  color: #bd3b5f;
+}
+
+.quick-icon--explore {
+  background: #e3eeff;
+  color: #2f6fd0;
+}
+
+.quick-label {
+  white-space: nowrap;
+}
+
+.quick-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- 页脚 ---------- */
+
+#homeView .site-footer {
+  width: 100%;
+  max-width: 1180px;
+  margin: 26px auto 0;
+  padding: 20px 32px 18px;
+  border-top: 1.5px solid rgba(216, 195, 166, 0.6);
+  text-align: left;
+}
+
+.footer-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.teacher-shelf-label {
+  margin-bottom: 7px;
+  color: #a08d76;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.teacher-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teacher-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  max-width: 280px;
+  padding: 7px 12px 7px 7px;
+  background: #fffdfa;
+  border: 1.5px solid #e8d8c2;
+  border-radius: 14px;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.teacher-pill:hover {
+  transform: translateY(-1px);
+  border-color: #dcc4a5;
+  box-shadow: 0 4px 10px rgba(86, 58, 25, 0.06);
+}
+
+.teacher-pill-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.teacher-pill--pinyin .teacher-pill-icon {
+  background: #ffe4ee;
+  color: #b23a65;
+}
+
+.teacher-pill--math .teacher-pill-icon {
+  background: #e3efff;
+  color: #245da8;
+}
+
+.teacher-pill-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.teacher-pill-copy strong {
+  color: #3c332a;
+  font-size: 12.5px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.teacher-pill-copy small {
+  margin-top: 1px;
+  color: #7e6a55;
+  font-size: 10.25px;
+  white-space: nowrap;
+}
+
+.teacher-pill-copy em {
+  margin-left: 2px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: #fff1dd;
+  color: #b06a2c;
+  font-style: normal;
+  font-size: 8.5px;
+}
+
+.footer-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  max-width: 360px;
+  text-align: right;
+}
+
+.footer-net {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4d6b56;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.net-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38a169;
+  box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.13);
+}
+
+.about-details summary {
+  padding: 2px 0;
+  color: #a08d76;
+  font-size: 10.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.about-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-body {
+  max-width: 420px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #fffdf8;
+  border: 1px solid #ecdcc6;
+  border-radius: 12px;
+  color: #7c6c59;
+  font-size: 11.5px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.about-body p + p {
+  margin-top: 6px;
+}
+
+.footer-legal {
+  margin-top: 16px;
+  color: #ab9982;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#homeView [data-enter] {
+  animation: enter-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+
+@media (hover: hover) {
+  .subject-door:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 0 var(--door-shadow);
+  }
+
+  .subject-door:hover .door-symbol {
+    transform: rotate(0deg) translateY(-3px);
+  }
+
+  .subject-door:hover .door-go {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--door-edge);
+    transform: translateX(3px);
+  }
+
+  .quick-action:hover .quick-icon {
+    transform: translateY(-1px);
+  }
+
+  .teacher-pill--pinyin:hover .teacher-pill-icon {
+    background: #ffd5e5;
+  }
+
+  .teacher-pill--math:hover .teacher-pill-icon {
+    background: #d5e6ff;
+  }
+}
+
+.quick-icon,
+.teacher-pill-icon {
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+/* ---------- 平板 ---------- */
+
+@media (max-width: 900px) {
+  .hero-intro {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 20px 0 16px;
+  }
+
+  .hero-intro h1 {
+    font-size: clamp(38px, 7vw, 52px);
+  }
+
+  #heroLead {
+    max-width: 52ch;
+    font-size: 14px;
+  }
+
+  .subject-grid {
+    gap: 12px;
+  }
+
+  .subject-door {
+    height: clamp(290px, 38vh, 340px);
+  }
+
+  .door-title {
+    font-size: 23px;
+  }
+
+  .door-symbol {
+    width: 96px;
+    height: 96px;
+    font-size: 56px;
+  }
+}
+
+/* ---------- 手机：三门课变横向卡片 ---------- */
+
+@media (max-width: 700px) {
+  #homeView .site-header {
+    padding: 12px 16px 0;
+  }
+
+  .home-main {
+    padding: 0 16px;
+  }
+
+  .hero-intro {
+    padding: 16px 0 14px;
+    gap: 8px;
+  }
+
+  .hero-intro h1 {
+    font-size: clamp(34px, 10vw, 42px);
+    letter-spacing: -0.04em;
+  }
+
+  #heroLead {
+    max-width: 40ch;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .record-chip {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 5px 4px 12px;
+    background: rgba(255, 255, 255, 0.8);
+    border-style: solid;
+  }
+
+  .hero-stats {
+    gap: 6px;
+    font-size: 11.5px;
+  }
+
+  .record-item strong {
+    font-size: 13.5px;
+  }
+
+  .record-link {
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+
+  .subject-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .subject-door {
+    height: auto;
+    min-height: 98px;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    padding: 9px;
+    border-radius: 22px;
+    box-shadow: 0 4px 0 var(--door-shadow);
+  }
+
+  .door-art {
+    flex: none;
+    width: 88px;
+    border-radius: 16px;
+  }
+
+  .door-symbol {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 31px;
+    box-shadow: 0 4px 0 rgba(82, 48, 16, 0.1),
+      0 8px 14px rgba(82, 48, 16, 0.1);
+  }
+
+  .door-copy {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 4px 5px 0;
+  }
+
+  .door-title {
+    font-size: 21px;
+  }
+
+  .door-sub {
+    min-height: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .door-meta {
+    margin-top: 4px;
+    font-size: 10.5px;
+  }
+
+  .door-go {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+
+  .quick-bar {
+    gap: 0;
+    margin-top: 14px;
+    padding: 4px;
+    border-radius: 20px;
+  }
+
+  .quick-action {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 64px;
+    padding: 7px 2px;
+    border-radius: 16px;
+  }
+
+  .quick-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+  }
+
+  .quick-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .quick-label {
+    font-size: 11.5px;
+  }
+
+  .quick-badge {
+    position: absolute;
+    top: 7px;
+    right: calc(50% - 27px);
+  }
+
+  #homeView .site-footer {
+    margin-top: 20px;
+    padding: 16px 16px 14px;
+  }
+
+  .footer-main {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .teacher-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .teacher-pill {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .teacher-pill-copy strong {
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .teacher-pill-copy small {
+    font-size: 9.5px;
+    white-space: normal;
+  }
+
+  .teacher-pill-copy em {
+    display: none;
+  }
+
+  .footer-side {
+    align-items: flex-start;
+    max-width: none;
+    text-align: left;
+  }
+
+  .about-body {
+    max-width: none;
+  }
+
+  .footer-legal {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  #homeView .site-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #homeView .brand-mark svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  #homeView .brand-text strong {
+    font-size: 18px;
+  }
+
+  #homeView .brand-text small {
+    font-size: 10.5px;
+  }
+
+  .header-tools {
+    flex-basis: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .grade-switch {
+    padding: 2px;
+  }
+
+  #homeView .grade-option {
+    min-height: 40px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  .player-chip {
+    height: 44px;
+    padding: 4px 9px 4px 4px;
+  }
+
+  .player-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+
+  .player-word {
+    display: none;
+  }
+
+  #playerName {
+    width: 78px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .teacher-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #homeView [data-enter] {
+    animation: none;
+  }
+
+  .subject-door,
+  .door-symbol,
+  .door-go,
+  .quick-action,
+  .quick-icon,
+  .teacher-pill,
+  .teacher-pill-icon,
+  .brand-mark svg,
+  .record-link {
+    transition: none;
+  }
+}
+
+/* 覆盖旧版年级切换的整行布局 */
+#homeView .grade-switch {
+  display: inline-flex;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 3px;
+  grid-template-columns: none;
+}
+
+#homeView .grade-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 38px;
+  box-shadow: none;
+}
+
+#homeView .grade-option.is-active {
+  box-shadow: 0 2px 0 rgba(38, 50, 74, 0.16);
+}
+
+@media (min-width: 901px) and (max-height: 820px) {
+  .hero-intro {
+    padding: 20px 0 16px;
+  }
+
+  .subject-door {
+    height: clamp(260px, 36vh, 310px);
+  }
+
+  #homeView .site-footer {
+    margin-top: 18px;
+  }
+}
+
+#homeView #heroLead {
+  max-width: 360px;
+}
+
+#homeView .hero-stats {
+  margin: 0;
+}
+
   </style>
 </head>
 <body class="page-home">
   <div id="homeView">
-    <header class="site-header">
+    <header class="site-header" data-enter style="--i: 0">
       <a class="brand" href="#" id="brandHome" aria-label="Ace 学习乐园首页">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="40" height="40"><rect width="64" height="64" rx="16" fill="#ff8a3d"/><path d="M32 14l5.2 11.5 12.6 1.6-9.3 8.6 2.5 12.4L32 42.1l-11 6 2.5-12.4-9.3-8.6 12.6-1.6z" fill="#fff8ee"/></svg>
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <rect width="64" height="64" rx="18" fill="#ff8a3d"/>
+            <path d="M32 14l5.2 11.5 12.6 1.6-9.3 8.6 2.5 12.4L32 42.1l-11 6 2.5-12.4-9.3-8.6 12.6-1.6z" fill="#fff8ee"/>
+            <circle cx="27.5" cy="30.5" r="2.1" fill="#e86f22"/>
+            <circle cx="38.5" cy="30.5" r="2.1" fill="#e86f22"/>
+            <path d="M28.5 36.5c2.1 2.6 6 2.6 8.1 0" fill="none" stroke="#e86f22" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
         </span>
         <span class="brand-text">
           <strong>Ace 学习乐园</strong>
           <small id="brandSub">一年级 · 本地版</small>
         </span>
       </a>
-      <div class="teacher-links" aria-label="老师的小站">
-        <a class="teacher-tab" href="./pinyin-adventure.html" target="_blank" rel="noopener" aria-label="打开小学老师的小游戏：拼音大冒险">
-          <span class="teacher-tab-icon" aria-hidden="true">师</span>
-          <span class="teacher-tab-copy">
-            <strong>小学老师的小游戏</strong>
-            <small>拼音大冒险 ↗</small>
-          </span>
-        </a>
-        <a class="teacher-tab teacher-tab--math" href="https://ae22c90d8a7223db0.app.workbuddy.host/?sharecode=PB24ALMROM" target="_blank" rel="noopener noreferrer" aria-label="打开数学老师的小站：小小口算家闯关乐园（外部网站）">
-          <span class="teacher-tab-icon" aria-hidden="true">数</span>
-          <span class="teacher-tab-copy">
-            <strong>数学老师的小站</strong>
-            <small>小小口算家 · 闯关乐园 ↗</small>
-          </span>
-        </a>
+      <div class="header-tools">
+        <div class="grade-switch" id="gradeSwitch" role="group" aria-label="选择年级">
+          <button class="grade-option" type="button" data-grade="1" aria-pressed="true">一年级</button>
+          <button class="grade-option" type="button" data-grade="2" aria-pressed="false">二年级</button>
+        </div>
+        <label class="player-chip" for="playerName">
+          <span class="player-avatar" aria-hidden="true">小</span>
+          <span class="player-word">我是</span>
+          <input id="playerName" maxlength="8" autocomplete="off" placeholder="小朋友" aria-label="我的名字" />
+        </label>
       </div>
-      <span class="offline-badge">无需联网</span>
     </header>
 
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <span class="eyebrow" id="heroEyebrow">一年级 · 上</span>
-          <h1>今天练什么？</h1>
-          <p id="heroLead">数学、语文和英语，每天选一样，练 10 分钟。成绩只保存在这台设备的浏览器里，可以截图和同学比一比。</p>
-          <div class="hero-stats" id="heroStats" aria-live="polite"></div>
-          <div class="player-bar">
-            <label for="playerName">我是</label>
-            <input id="playerName" maxlength="8" autocomplete="off" placeholder="小朋友" />
-            <span>成绩单上会显示这个名字</span>
+    <main class="home-main">
+      <section class="hero-intro" aria-labelledby="homeTitle">
+        <h1 id="homeTitle" data-enter style="--i: 1">今天练哪一科？</h1>
+        <div class="hero-aside" data-enter style="--i: 2">
+          <p id="heroLead">选一科开始，练 10 分钟。做错的题会自动收进复习本。</p>
+          <div class="record-chip">
+            <div class="hero-stats" id="heroStats" aria-live="polite"></div>
+            <button class="record-link" id="statsBtn" type="button">学习记录 <span aria-hidden="true">→</span></button>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <span class="float-card float-card--plus">8 <em>+</em> 5</span>
-          <span class="float-card float-card--star">★</span>
-          <span class="float-card float-card--minus">15 <em>−</em> 7</span>
-        </div>
       </section>
 
-      <section class="grade-switch" id="gradeSwitch" role="group" aria-label="选择年级">
-        <button class="grade-option" type="button" data-grade="1">
-          <span>一年级</span>
-          <small>拼音启蒙 · 20 以内加减</small>
-        </button>
-        <button class="grade-option" type="button" data-grade="2">
-          <span>二年级</span>
-          <small>乘法口诀 · 阅读与古诗</small>
-        </button>
-      </section>
-
-      <section class="topics" aria-label="选择科目">
+      <section class="subject-section" aria-labelledby="subjectHeading">
+        <h2 class="visually-hidden" id="subjectHeading">选择科目</h2>
         <div class="subject-grid" id="subjectGrid"></div>
       </section>
 
-      <section class="quick-links" aria-label="快速入口">
-        <button class="quick-link" id="challengeBtn" type="button">
-          <span class="quick-icon">时</span>
-          <span><strong>限时挑战</strong><small>1 / 3 / 5 分钟</small></span>
+      <nav class="quick-bar" aria-label="更多练习" data-enter style="--i: 5">
+        <button class="quick-action" id="challengeBtn" type="button">
+          <span class="quick-icon quick-icon--timer" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="13.5" r="7" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 13.5V10M9.5 3h5M12 3v3.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+          </span>
+          <span class="quick-label">限时挑战</span>
         </button>
-        <button class="quick-link" id="statsBtn" type="button">
-          <span class="quick-icon">统</span>
-          <span><strong>学习统计</strong><small>分科目看题数</small></span>
+        <button class="quick-action" id="reviewBtn" type="button" aria-label="复习本">
+          <span class="quick-icon quick-icon--review" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 6.7C10.4 5.2 7.9 4.7 4.5 5.1v13c3.4-.4 5.9.1 7.5 1.6 1.6-1.5 4.1-2 7.5-1.6v-13C16.1 4.7 13.6 5.2 12 6.7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6.7v13" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </span>
+          <span class="quick-label">复习本</span>
+          <span class="quick-badge" id="reviewBadge" hidden></span>
         </button>
-        <button class="quick-link" id="reviewBtn" type="button">
-          <span class="quick-icon">本</span>
-          <span><strong>复习本</strong><small id="reviewBadge">答错和太慢的题自动收进来</small></span>
+        <button class="quick-action" id="gamesBtn" type="button">
+          <span class="quick-icon quick-icon--games" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="7" width="18" height="11" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5v4M6 12.5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.8" cy="11" r="1.2" fill="currentColor"/><circle cx="18" cy="13.6" r="1.2" fill="currentColor"/></svg>
+          </span>
+          <span class="quick-label">小游戏</span>
         </button>
-        <button class="quick-link" id="gamesBtn" type="button">
-          <span class="quick-icon">玩</span>
-          <span><strong>小游戏</strong><small>数学 · 语文 · 英语</small></span>
-        </button>
-      </section>
-
-      <section class="explore-teaser" aria-labelledby="exploreTeaserTitle">
-        <a href="#explore" id="exploreTeaser">
-          <span class="teaser-mark" aria-hidden="true">🔭</span>
-          <div class="teaser-text">
-            <h2 id="exploreTeaserTitle">课外发现：学校里学不到的问题</h2>
-            <p>36 个小问题，6 个分类，其中 9 条能在家动手试。不用联网，看过的条数记在这台设备上。</p>
-          </div>
-          <span class="teaser-go" aria-hidden="true">去看看 →</span>
+        <a class="quick-action" id="exploreTeaser" href="#explore">
+          <span class="quick-icon quick-icon--explore" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M15.5 15.5 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="m10.8 7.8.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>
+          </span>
+          <span class="quick-label">课外发现</span>
         </a>
-      </section>
-
-      <section class="about">
-        <h2>本地版说明</h2>
-        <p>不需要账号、不连接服务器、不上传成绩，适合没有网络时使用。换一台设备或清理浏览器数据后，本机记录会清空。</p>
-        <p class="storage-note" id="storageNote" hidden>当前浏览器禁止了本地存储，本次成绩只在页面打开期间有效。</p>
-        <p id="aboutSource">内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。</p>
-      </section>
+      </nav>
     </main>
 
-    <footer class="site-footer">
-      <p id="footerText">Ace 学习乐园 · 一年级本地版 · 数据只在这台设备</p>
+    <footer class="site-footer home-footer">
+      <div class="footer-main">
+        <div class="teacher-shelf">
+          <p class="teacher-shelf-label">老师的小站</p>
+          <nav class="teacher-links" aria-label="老师的小站">
+            <a class="teacher-pill teacher-pill--pinyin" href="./pinyin-adventure.html" target="_blank" rel="noopener" aria-label="打开小学老师的小游戏：拼音大冒险">
+              <span class="teacher-pill-icon" aria-hidden="true">拼</span>
+              <span class="teacher-pill-copy">
+                <strong>小学老师的小游戏</strong>
+                <small>拼音大冒险 <span aria-hidden="true">↗</span></small>
+              </span>
+            </a>
+            <a class="teacher-pill teacher-pill--math" href="https://ae22c90d8a7223db0.app.workbuddy.host/?sharecode=PB24ALMROM" target="_blank" rel="noopener noreferrer" aria-label="打开数学老师的小站：小小口算家闯关乐园（外部网站）">
+              <span class="teacher-pill-icon" aria-hidden="true">算</span>
+              <span class="teacher-pill-copy">
+                <strong>数学老师的小站</strong>
+                <small>小小口算家 · 闯关乐园 <em>外部</em> <span aria-hidden="true">↗</span></small>
+              </span>
+            </a>
+          </nav>
+        </div>
+        <div class="footer-side">
+          <p class="footer-net"><span class="net-dot" aria-hidden="true"></span>无需联网 · 成绩只在这台设备</p>
+          <details class="about-details">
+            <summary>本地版说明</summary>
+            <div class="about-body">
+              <p>不需要账号、不连接服务器、不上传成绩，适合没有网络时使用。换一台设备或清理浏览器数据后，本机记录会清空。</p>
+              <p class="storage-note" id="storageNote" hidden>当前浏览器禁止了本地存储，本次成绩只在页面打开期间有效。</p>
+              <p id="aboutSource">内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+      <p class="footer-legal" id="footerText">Ace 学习乐园 · 一年级本地版</p>
     </footer>
   </div>
-
   <div id="reviewView" hidden>
     <header class="topbar">
       <button class="back-link" id="reviewBackBtn" type="button" aria-label="返回首页">
@@ -6360,8 +7497,8 @@ window.AceGrade2Data = (() => {
     if (els.heroEyebrow) els.heroEyebrow.textContent = isG2 ? '二年级 · 上、下册' : '一年级 · 上';
     if (els.heroLead) {
       els.heroLead.textContent = isG2
-        ? '数学、语文和英语，按二年级课本顺序练，每天 10 分钟。成绩只保存在这台设备的浏览器里。'
-        : '数学、语文和英语，每天选一样，练 10 分钟。成绩只保存在这台设备的浏览器里，可以截图和同学比一比。';
+        ? '每天选一科，练 10 分钟。做错的题会自动收好。'
+        : '每天选一科，练 10 分钟。做错的题会自动收好。';
     }
     if (els.aboutSource) {
       els.aboutSource.textContent = isG2
@@ -6369,7 +7506,7 @@ window.AceGrade2Data = (() => {
         : '内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。';
     }
     if (els.footerText) {
-      els.footerText.textContent = `Ace 学习乐园 · ${isG2 ? '二年级' : '一年级'}本地版 · 数据只在这台设备`;
+      els.footerText.textContent = `Ace 学习乐园 · ${isG2 ? '二年级' : '一年级'}本地版`;
     }
     if (els.gradeSwitch) {
       for (const button of els.gradeSwitch.querySelectorAll('[data-grade]')) {
@@ -6382,29 +7519,37 @@ window.AceGrade2Data = (() => {
 
   function renderHome() {
     renderChrome();
-    els.subjectGrid.innerHTML = SUBJECTS.map((subject) => {
+    els.subjectGrid.innerHTML = SUBJECTS.map((subject, index) => {
       const stats = subjectStats(subject.id);
       const count = SUBJECT_TOPICS[subject.id].length;
       return `
-        <a class="subject-card" href="#" data-subject="${subject.id}" data-tone="${subject.tone}">
-          <span class="subject-icon" aria-hidden="true">${subject.symbol}</span>
-          <span class="subject-info">
-            <h3>${subject.title}</h3>
-            <p>${subject.subtitle}</p>
+        <a class="subject-door" href="#" data-subject="${subject.id}" data-tone="${subject.tone}" data-enter style="--i: ${index + 3}">
+          <span class="door-art" aria-hidden="true">
+            <span class="door-symbol">${subject.symbol}</span>
           </span>
-          <span class="subject-meta">${
-            stats.questions
-              ? `${stats.questions} 题<br>最高 ${stats.bestScore || 0} 分`
-              : `${count} 个题型`
-          }</span>
+          <div class="door-copy">
+            <div class="door-head">
+              <h3 class="door-title">${subject.title}</h3>
+              <span class="door-go" aria-hidden="true">→</span>
+            </div>
+            <p class="door-sub">${subject.subtitle}</p>
+            <span class="door-meta">${
+              stats.questions
+                ? `练过 ${stats.questions} 题 · 最高 ${stats.bestScore || 0} 分`
+                : `${count} 个题型`
+            }</span>
+          </div>
         </a>`;
     }).join('');
 
     const totals = progress.totals;
-    els.heroStats.innerHTML = `
-      <span class="stat-pill">已练 <strong>${totals.questions || 0}</strong> 题</span>
-      <span class="stat-pill">最高分 <strong>${overallBest()}</strong></span>
-      <span class="stat-pill">正确率 <strong>${overallAccuracy()}%</strong></span>`;
+    const totalQuestions = totals.questions || 0;
+    els.heroStats.innerHTML = totalQuestions
+      ? `
+        <span class="record-item">已练 <strong>${totalQuestions}</strong> 题</span>
+        <span class="record-sep" aria-hidden="true"></span>
+        <span class="record-item">最高 <strong>${overallBest()}</strong> 分</span>`
+      : `<span class="record-item record-item--empty">还没有记录，先练一题吧</span>`;
     updateReviewBadge();
     updateStorageNote();
   }
@@ -6420,9 +7565,15 @@ window.AceGrade2Data = (() => {
     if (!els.reviewBadge) return;
     const wrong = Object.keys(progress.wrongBook).length;
     const slow = Object.keys(progress.slowBook).length;
-    els.reviewBadge.textContent = wrong || slow
-      ? `${wrong} 道错题 · ${slow} 道慢题`
-      : '答错和太慢的题自动收进来';
+    const total = wrong + slow;
+    els.reviewBadge.hidden = total === 0;
+    els.reviewBadge.textContent = total > 9 ? '9+' : total ? String(total) : '';
+    if (els.reviewBtn) {
+      els.reviewBtn.setAttribute(
+        'aria-label',
+        total ? `复习本：${wrong} 道错题，${slow} 道慢题` : '复习本',
+      );
+    }
   }
 
   function openReview(tab) {
