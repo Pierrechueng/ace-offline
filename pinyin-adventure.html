@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小学老师的小游戏 · 拼音大冒险</title>
+<style>
+  :root{
+    --pink:#ff7eb3; --yellow:#ffd93d; --green:#6bcb77;
+    --blue:#4d96ff; --purple:#a06cd5; --ink:#3d3a5c;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+  body{
+    min-height:100vh; display:flex; justify-content:center; align-items:center;
+    padding:16px; color:var(--ink);
+    font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Comic Sans MS',sans-serif;
+    background:
+      radial-gradient(circle at 8% 8%, #ffe9f3 0%, transparent 42%),
+      radial-gradient(circle at 92% 12%, #e3f1ff 0%, transparent 42%),
+      radial-gradient(circle at 50% 105%, #fff6d6 0%, transparent 55%),
+      #f7fbff;
+  }
+
+  .bg-decor{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .float-emoji{ position:absolute; font-size:2.6rem; opacity:.38; animation:drift 22s ease-in-out infinite; }
+  @keyframes drift{
+    0%,100%{ transform:translate(0,0) rotate(-8deg); }
+    50%{ transform:translate(22px,-28px) rotate(8deg); }
+  }
+
+  .game-wrap{
+    position:relative; z-index:1; margin:auto;
+    width:100%; max-width:860px;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:28px 24px 32px;
+    background:rgba(255,255,255,.8);
+    backdrop-filter:blur(12px);
+    border:4px solid #fff; border-radius:36px;
+    box-shadow:0 22px 55px rgba(120,150,200,.28);
+  }
+
+  .screen{ display:flex; flex-direction:column; align-items:center; }
+  .hidden{ display:none !important; }
+
+  /* ==================== 封面场景 ==================== */
+  h1{
+    margin:0 0 6px; font-size:2.5rem; letter-spacing:5px;
+    background:linear-gradient(90deg,#ff7eb3,#a06cd5,#4d96ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-align:center;
+  }
+  .subtitle{ font-size:1.05rem; color:#8a86ad; font-weight:600; margin-bottom:4px; letter-spacing:1px; text-align:center; }
+
+  .cover-scene{
+    position:relative;
+    width:100%;
+    height:190px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    margin-bottom:10px;
+  }
+
+  .rainbow{
+    position:absolute;
+    left:50%; bottom:34px;
+    transform:translateX(-50%);
+    width:260px; height:130px;
+    opacity:.6;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 100%,
+        transparent 0 88px,
+        #ff9ec4 88px 98px,
+        #ffd93d 98px 108px,
+        #6bcb77 108px 118px,
+        #4d96ff 118px 128px,
+        transparent 128px);
+  }
+
+  .spark{ position:absolute; font-size:1.35rem; animation:sparkPop 2.2s ease-in-out infinite; pointer-events:none; }
+  .sp1{ left:3%;  top:22%; animation-delay:0s; }
+  .sp2{ left:15%; top:6%;  animation-delay:.5s; }
+  .sp3{ right:5%; top:14%; animation-delay:.9s; }
+  .sp4{ right:17%; top:2%;  animation-delay:1.3s; }
+  @keyframes sparkPop{
+    0%,100%{ transform:scale(.8) rotate(0deg); opacity:.55; }
+    50%{ transform:scale(1.18) rotate(16deg); opacity:1; }
+  }
+
+  .kids-row{
+    position:relative;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:2px;
+  }
+
+  .kid{
+    position:relative;
+    width:92px;
+    animation:kidFloat 2.6s ease-in-out infinite;
+  }
+  .kid::before{
+    content:'';
+    position:absolute;
+    left:50%; bottom:0;
+    transform:translateX(-50%);
+    width:54px; height:12px; border-radius:50%;
+    background:rgba(120,160,220,.25);
+    filter:blur(3px);
+  }
+  .kid svg{
+    display:block; width:100%; height:auto;
+    filter:drop-shadow(0 6px 8px rgba(120,150,200,.16));
+  }
+
+  .kw-a{ margin-bottom:0;    animation-delay:0s; }
+  .kw-b{ margin-bottom:34px; animation-delay:.35s; }
+  .kw-c{ margin-bottom:10px; animation-delay:.7s; }
+  .kw-d{ margin-bottom:42px; animation-delay:.15s; }
+
+  .kw-a svg{ transform:rotate(-3deg); }
+  .kw-b svg{ transform:rotate(3deg); }
+  .kw-c svg{ transform:rotate(-2deg); }
+  .kw-d svg{ transform:rotate(2deg); }
+
+  @keyframes kidFloat{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-9px); }
+  }
+
+  /* ==================== 规则 & 按钮 ==================== */
+  .rules{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:14px 0 26px; }
+  .rule-chip{
+    background:#fff; border:2px solid #e6eefc; border-radius:999px;
+    padding:8px 18px; font-size:.92rem; font-weight:600; color:#6a6690;
+    box-shadow:0 4px 0 #eef3fd;
+  }
+
+  .btn-main{
+    font-family:inherit; font-size:1.35rem; font-weight:800; letter-spacing:2px; color:#fff;
+    border:none; border-radius:999px; padding:16px 54px; cursor:pointer;
+    background:linear-gradient(180deg,#ffb3d1,#ff6fa5);
+    box-shadow:0 8px 0 #e14b83, 0 16px 26px rgba(255,110,160,.42);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .btn-main:hover{ transform:translateY(-2px); }
+  .btn-main:active{ transform:translateY(6px); box-shadow:0 2px 0 #e14b83, 0 6px 12px rgba(255,110,160,.42); }
+
+  /* ==================== 设置界面 ==================== */
+  .setup-title{ font-size:1.5rem; font-weight:800; margin-bottom:18px; letter-spacing:2px; color:#5a5580; }
+  .setup-group{ width:100%; margin-bottom:16px; text-align:center; }
+  .setup-group > label{ display:block; font-weight:800; color:#6a6690; margin-bottom:9px; font-size:.95rem; }
+  .seg{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .seg button{
+    font-family:inherit; font-weight:800; font-size:.95rem; padding:10px 20px;
+    border-radius:999px; border:2px solid #dfe8fb; background:#fff; color:#6a6690;
+    cursor:pointer; transition:all .15s; box-shadow:0 4px 0 #e6edfa;
+  }
+  .seg button.active{ background:linear-gradient(180deg,#ffb3d1,#ff6fa5); color:#fff; border-color:#ff6fa5; box-shadow:0 4px 0 #e14b83; }
+  .seg button:active{ transform:translateY(3px); }
+
+  .picker{ display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:9px; width:100%; margin-bottom:14px; }
+  .picker button{
+    font-family:inherit; font-weight:700; font-size:.86rem; padding:10px 8px; line-height:1.3;
+    border-radius:16px; border:2px solid #dfe8fb; background:#fff; color:#6a6690;
+    cursor:pointer; transition:all .15s; box-shadow:0 4px 0 #e6edfa;
+  }
+  .picker button.active{ background:linear-gradient(180deg,#d6ecff,#9fc3ff); border-color:#4d96ff; color:#1f4e8f; box-shadow:0 4px 0 #6ea8f0; }
+  .picker button:active{ transform:translateY(3px); }
+  .pool-info{ font-size:.9rem; font-weight:700; color:#8a86ad; margin-bottom:18px; text-align:center; min-height:1.2em; }
+
+  /* ==================== 游戏界面 ==================== */
+  .btn-back {
+    cursor: pointer;
+    background: #fff0f1;
+    color: #ff6fa5;
+    border: 2px solid #ffc9c9;
+    transition: transform 0.1s ease;
+  }
+  .btn-back:active {
+    transform: scale(0.95);
+  }
+  
+  .hud{ display:flex; align-items:center; gap:12px; width:100%; margin-bottom:16px; }
+  .hud-item{
+    background:#fff; border-radius:999px; padding:9px 18px;
+    font-size:1rem; font-weight:800; color:#5a5580; white-space:nowrap;
+    box-shadow:0 4px 0 rgba(170,190,225,.38);
+  }
+  .progress{ flex:1; height:18px; background:#e6ecf7; border-radius:999px; overflow:hidden; box-shadow:inset 0 2px 5px rgba(80,110,160,.13); }
+  .progress-fill{ height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#ffd93d,#6bcb77); transition:width .4s cubic-bezier(.2,.9,.4,1); }
+
+  .players-bar{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; margin-bottom:14px; }
+  .player-chip{
+    display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px;
+    background:#fff; border:2px solid #e6eefc; font-weight:800; font-size:.9rem; color:#6a6690;
+    box-shadow:0 3px 0 #eef3fd; transition:all .2s;
+  }
+  .player-chip.active{ background:linear-gradient(180deg,#fff4d6,#ffe08a); border-color:#ffd93d; color:#8a6d00; transform:scale(1.06); }
+  .player-chip .pscore{ color:#ff6fa5; }
+
+  .question-card{
+    width:100%; text-align:center; padding:18px 18px 22px; margin-bottom:18px;
+    background:linear-gradient(180deg,#ffffff,#f3f9ff);
+    border:3px dashed #cfe0ff; border-radius:28px;
+  }
+  .question-text{ font-size:1rem; font-weight:700; color:#8a86ad; margin-bottom:10px; }
+  .turn-text{ font-size:.98rem; font-weight:800; color:#ff6fa5; margin-bottom:8px; }
+
+  .pinyin-big{
+    font-size:5rem; font-weight:800; letter-spacing:3px; color:#4d96ff; line-height:1.15;
+    text-shadow:0 5px 0 #dbe8ff; animation:pop .38s cubic-bezier(.2,1.5,.5,1);
+    font-family:'Comic Sans MS','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  .hanzi-big{ font-size:2.2rem; font-weight:800; margin-top:6px; letter-spacing:2px; }
+  .hanzi-big.big{ font-size:5.6rem; line-height:1.1; color:#4d96ff; text-shadow:0 5px 0 #dbe8ff; margin-top:0; animation:pop .38s cubic-bezier(.2,1.5,.5,1); }
+
+  /* 多音字题型样式 */
+  .word-big { font-size: 4.8rem; font-weight: 800; letter-spacing: 6px; animation: pop .38s cubic-bezier(.2,1.5,.5,1); }
+  .pinyin-medium { font-size: 2.4rem; color: #4d96ff; font-weight: 800; margin-top: 6px; font-family:'Comic Sans MS','PingFang SC',sans-serif; animation: pop .38s; }
+  .highlight { color: #ff6b6b; text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 4px; }
+
+  @keyframes pop{
+    0%{ transform:scale(.8); opacity:.4; }
+    60%{ transform:scale(1.07); }
+    100%{ transform:scale(1); opacity:1; }
+  }
+
+  .options{ width:100%; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .option{
+    font-family:inherit; color:var(--ink); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    min-height:92px; padding:14px 8px;
+    background:#fff; border:3px solid #dfe8fb; border-radius:24px;
+    box-shadow:0 6px 0 #e6edfa;
+    transition:transform .12s ease, box-shadow .12s ease, border-color .15s ease, background .2s ease;
+  }
+  .option:hover:not(.disabled){ transform:translateY(-4px); border-color:#9fc3ff; box-shadow:0 10px 0 #dbe8ff; }
+  .option:active:not(.disabled){ transform:translateY(3px); box-shadow:0 2px 0 #e6edfa; }
+  .option.disabled{ pointer-events:none; }
+  .option.correct{ background:#e9fff1; border-color:#6bcb77; box-shadow:0 6px 0 #a8e6b8; animation:pop .4s; }
+  .option.wrong{ background:#fff0f1; border-color:#ff8a8a; box-shadow:0 6px 0 #ffc9c9; animation:shake .42s; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    18%{ transform:translateX(-9px); } 38%{ transform:translateX(9px); }
+    58%{ transform:translateX(-6px); } 78%{ transform:translateX(6px); }
+  }
+  .opt-hanzi{ font-size:2.2rem; font-weight:800; }
+  .opt-pinyin{
+    font-size:1.9rem; font-weight:800; color:#4d96ff; letter-spacing:2px;
+    font-family:'Comic Sans MS','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  .opt-word { font-size:1.7rem; font-weight:800; }
+
+  /* ==================== 结果界面 ==================== */
+  .result-emoji{ font-size:4.8rem; animation:bounce 1.6s ease-in-out infinite; }
+  @keyframes bounce{
+    0%,100%{ transform:translateY(0) rotate(-5deg); }
+    50%{ transform:translateY(-16px) rotate(5deg); }
+  }
+  h2{ font-size:1.7rem; margin:8px 0 14px; letter-spacing:2px; text-align:center; }
+  .stars{ display:flex; gap:8px; margin-bottom:14px; }
+  .star{ font-size:3rem; color:#e2e8f6; display:inline-block; animation:pop .5s backwards cubic-bezier(.2,1.5,.5,1); }
+  .star.filled{ color:#ffc93c; text-shadow:0 4px 0 #f0a800; }
+  .result-score{ font-size:1.2rem; font-weight:800; color:#5a5580; margin-bottom:6px; }
+  .result-score span{ color:#ff6fa5; font-size:1.6rem; }
+  .result-tip{ font-size:.98rem; color:#8a86ad; font-weight:600; margin-bottom:24px; text-align:center; }
+
+  .rank-box{ width:100%; max-width:440px; display:flex; flex-direction:column; gap:10px; margin-bottom:18px; }
+  .rank-row{
+    display:flex; align-items:center; gap:12px; padding:12px 18px;
+    background:#fff; border-radius:20px; border:2px solid #e6eefc;
+    box-shadow:0 4px 0 #eef3fd; font-weight:800;
+  }
+  .rank-medal{ font-size:1.6rem; width:2rem; text-align:center; }
+  .rank-name{ flex:1; color:#5a5580; }
+  .rank-score{ color:#ff6fa5; }
+
+  /* ==================== 提示 & 彩带 & 弹窗 ==================== */
+  .toast{
+    position:fixed; top:24px; left:50%; z-index:80; pointer-events:none;
+    padding:13px 28px; border-radius:999px; max-width:88vw; text-align:center;
+    background:#fff; border:3px solid #ffe08a;
+    font-size:1.05rem; font-weight:800; color:#5a5580;
+    box-shadow:0 12px 32px rgba(120,150,200,.35);
+    transform:translateX(-50%) translateY(-120px); opacity:0;
+    transition:transform .38s cubic-bezier(.2,1.5,.5,1), opacity .3s ease;
+  }
+  .toast.show{ transform:translateX(-50%) translateY(0); opacity:1; }
+
+  .confetti{ position:fixed; z-index:70; pointer-events:none; animation:fall 1.5s ease-out forwards; }
+  @keyframes fall{
+    0%{ transform:translateY(0) rotate(0deg) scale(1); opacity:1; }
+    100%{ transform:translateY(72vh) rotate(560deg) scale(.7); opacity:0; }
+  }
+
+  .wrong-modal {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(120, 150, 200, 0.25);
+    backdrop-filter: blur(4px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .wrong-modal.show {
+    opacity: 1; pointer-events: auto;
+  }
+  .wrong-card {
+    max-width: 90vw;
+    background: #fff;
+    padding: 26px 50px 32px;
+    border-radius: 32px;
+    box-shadow: 0 24px 60px rgba(120, 150, 200, 0.35);
+    border: 4px solid #ff8a8a;
+    text-align: center;
+    animation: pop .4s cubic-bezier(.2,1.5,.5,1);
+    cursor: pointer;
+  }
+  .wrong-title {
+    font-size: 1.15rem;
+    color: #ff6fa5;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .wrong-hanzi {
+    font-size: 5.5rem;
+    font-weight: 800;
+    color: #4d96ff;
+    line-height: 1.1;
+    text-shadow: 0 5px 0 #dbe8ff;
+  }
+  .wrong-pinyin {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: #ff6fa5;
+    font-family: 'Comic Sans MS','PingFang SC',sans-serif;
+    margin-top: 4px;
+  }
+  .wrong-word {
+    font-size: 1.05rem;
+    color: #8a86ad;
+    font-weight: 700;
+    margin-top: 8px;
+    display: none;
+  }
+  .wrong-tip {
+    font-size: .85rem;
+    color: #a0a0b0;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  /* ==================== 手机适配 ==================== */
+  @media (max-width:560px){
+    .game-wrap{ padding:20px 13px 24px; border-radius:26px; }
+    h1{ font-size:1.85rem; letter-spacing:3px; }
+    .subtitle{ font-size:.92rem; }
+
+    .cover-scene{ height:150px; margin-bottom:6px; }
+    .kid{ width:64px; }
+    .kw-a{ margin-bottom:0; }
+    .kw-b{ margin-bottom:26px; }
+    .kw-c{ margin-bottom:8px; }
+    .kw-d{ margin-bottom:32px; }
+    .rainbow{
+      width:180px; height:90px; bottom:26px;
+      background:radial-gradient(circle at 50% 100%,
+        transparent 0 60px,
+        #ff9ec4 60px 67px,
+        #ffd93d 67px 74px,
+        #6bcb77 74px 81px,
+        #4d96ff 81px 88px,
+        transparent 88px);
+    }
+    .spark{ font-size:1rem; }
+
+    .rules{ margin:10px 0 20px; gap:7px; }
+    .rule-chip{ padding:6px 13px; font-size:.8rem; }
+
+    .pinyin-big{ font-size:3.4rem; }
+    .hanzi-big.big{ font-size:4rem; }
+    .word-big{ font-size: 3.6rem; }
+    .pinyin-medium { font-size: 2rem; }
+    .options{ gap:10px; }
+    .option{ min-height:74px; border-radius:18px; padding:10px 6px; }
+    .opt-hanzi{ font-size:1.7rem; }
+    .opt-pinyin{ font-size:1.45rem; }
+    .opt-word { font-size: 1.4rem; }
+    .hud-item{ padding:7px 12px; font-size:.88rem; }
+    .btn-main{ font-size:1.1rem; padding:14px 40px; }
+    h2{ font-size:1.35rem; }
+    .star{ font-size:2.4rem; }
+    .picker{ grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); }
+    .seg button{ padding:9px 15px; font-size:.88rem; }
+    
+    .wrong-card{ padding: 20px 36px 24px; }
+    .wrong-hanzi{ font-size: 4.5rem; }
+    .wrong-pinyin{ font-size: 2.1rem; }
+  }
+</style>
+<style>
+  .ace-game-return{position:fixed;z-index:9999;top:14px;left:14px;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.82);border:1.5px solid rgba(255,126,179,.35);color:#3d3a5c;font:600 12px/1.2 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(61,58,92,.08)}
+  .ace-game-return:hover{background:#fff;border-color:rgba(255,126,179,.7)}
+  .ace-game-return:focus-visible{outline:3px solid #4d96ff;outline-offset:2px}
+  @media (max-width:560px){.ace-game-return{top:10px;left:10px;padding:7px 11px;font-size:11px}}
+</style>
+</head>
+<body>
+<a class="ace-game-return" href="./index.html">← 回 Ace 学习乐园</a>
+
+<div class="bg-decor" aria-hidden="true">
+  <span class="float-emoji" style="left:4%;  top:12%; animation-duration:19s;">☁️</span>
+  <span class="float-emoji" style="left:82%; top:7%;  animation-duration:25s;">☁️</span>
+  <span class="float-emoji" style="left:13%; top:72%; animation-duration:21s;">🌸</span>
+  <span class="float-emoji" style="left:89%; top:62%; animation-duration:27s;">⭐</span>
+  <span class="float-emoji" style="left:46%; top:88%; animation-duration:18s;">🎈</span>
+  <span class="float-emoji" style="left:71%; top:38%; animation-duration:31s;">🌈</span>
+  <span class="float-emoji" style="left:30%; top:5%;  animation-duration:23s;">✨</span>
+</div>
+
+<div class="game-wrap">
+
+  <!-- ===== 开始界面 ===== -->
+  <section class="screen" id="startScreen">
+    <h1>拼音大冒险</h1>
+    <p class="subtitle">一年级上册识字表 · 边玩边认字</p>
+
+    <div class="cover-scene">
+      <div class="rainbow"></div>
+      <span class="spark sp1">✨</span>
+      <span class="spark sp2">⭐</span>
+      <span class="spark sp3">✨</span>
+      <span class="spark sp4">⭐</span>
+
+      <div class="kids-row">
+        <!-- 学生A：蓝衣男孩，挥手 -->
+        <div class="kid kw-a">
+          <svg viewBox="0 0 120 158" aria-label="挥手的男孩">
+            <rect x="46" y="120" width="11" height="28" rx="5.5" fill="#5a5a7a"/>
+            <rect x="63" y="120" width="11" height="28" rx="5.5" fill="#5a5a7a"/>
+            <rect x="41" y="140" width="20" height="13" rx="6.5" fill="#ff6b6b"/>
+            <rect x="59" y="140" width="20" height="13" rx="6.5" fill="#ff6b6b"/>
+            <rect x="37" y="80" width="46" height="46" rx="18" fill="#4d96ff"/>
+            <rect x="45" y="80" width="6" height="30" rx="3" fill="#2f6fd0"/>
+            <rect x="69" y="80" width="6" height="30" rx="3" fill="#2f6fd0"/>
+            <rect x="22" y="86" width="13" height="32" rx="6.5" fill="#4d96ff" transform="rotate(-12 28 100)"/>
+            <circle cx="21" cy="118" r="7" fill="#ffdfc4"/>
+            <rect x="86" y="62" width="13" height="34" rx="6.5" fill="#4d96ff" transform="rotate(28 92 79)"/>
+            <circle cx="102" cy="60" r="7.5" fill="#ffdfc4"/>
+            <circle cx="29" cy="54" r="6" fill="#ffdfc4"/>
+            <circle cx="91" cy="54" r="6" fill="#ffdfc4"/>
+            <circle cx="60" cy="52" r="31" fill="#ffdfc4"/>
+            <path d="M29 54 C29 20 44 14 60 14 C76 14 91 20 91 54 C91 54 84 42 74 42 C64 42 60 48 60 48 C60 48 56 42 46 42 C36 42 29 54 29 54 Z" fill="#4a3728"/>
+            <path d="M41 42 Q48 38 55 42" stroke="#4a3728" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M65 42 Q72 38 79 42" stroke="#4a3728" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="48" cy="52" rx="4.5" ry="5.5" fill="#2c2c44"/>
+            <ellipse cx="72" cy="52" rx="4.5" ry="5.5" fill="#2c2c44"/>
+            <circle cx="49.5" cy="50" r="1.8" fill="#fff"/>
+            <circle cx="73.5" cy="50" r="1.8" fill="#fff"/>
+            <ellipse cx="38" cy="62" rx="7" ry="4.5" fill="#ffb3c6" opacity=".75"/>
+            <ellipse cx="82" cy="62" rx="7" ry="4.5" fill="#ffb3c6" opacity=".75"/>
+            <path d="M54 64 Q60 72 66 64" stroke="#c96a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- 学生B：粉衣女孩，双马尾 -->
+        <div class="kid kw-b">
+          <svg viewBox="0 0 120 158" aria-label="双马尾女孩">
+            <ellipse cx="24" cy="62" rx="13" ry="17" fill="#8a5a2b"/>
+            <ellipse cx="96" cy="62" rx="13" ry="17" fill="#8a5a2b"/>
+            <rect x="47" y="122" width="10" height="26" rx="5" fill="#ffdfc4"/>
+            <rect x="63" y="122" width="10" height="26" rx="5" fill="#ffdfc4"/>
+            <rect x="42" y="140" width="19" height="12" rx="6" fill="#a06cd5"/>
+            <rect x="59" y="140" width="19" height="12" rx="6" fill="#a06cd5"/>
+            <path d="M38 82 L82 82 L90 122 L30 122 Z" fill="#ff7eb3"/>
+            <rect x="42" y="78" width="36" height="26" rx="13" fill="#ff9ec4"/>
+            <rect x="24" y="82" width="12" height="30" rx="6" fill="#ff9ec4" transform="rotate(-14 30 97)"/>
+            <circle cx="22" cy="112" r="6.5" fill="#ffdfc4"/>
+            <rect x="84" y="82" width="12" height="30" rx="6" fill="#ff9ec4" transform="rotate(14 90 97)"/>
+            <circle cx="98" cy="112" r="6.5" fill="#ffdfc4"/>
+            <circle cx="60" cy="54" r="31" fill="#ffdfc4"/>
+            <path d="M29 56 C29 22 44 16 60 16 C76 16 91 22 91 56 C91 56 86 44 74 44 C64 44 60 50 60 50 C60 50 56 44 46 44 C34 44 29 56 29 56 Z" fill="#8a5a2b"/>
+            <path d="M60 16 L50 8 L50 24 Z" fill="#ffd93d"/>
+            <path d="M60 16 L70 8 L70 24 Z" fill="#ffd93d"/>
+            <circle cx="60" cy="16" r="4" fill="#ffb800"/>
+            <ellipse cx="48" cy="54" rx="4.5" ry="5.5" fill="#2c2c44"/>
+            <ellipse cx="72" cy="54" rx="4.5" ry="5.5" fill="#2c2c44"/>
+            <circle cx="49.5" cy="52" r="1.8" fill="#fff"/>
+            <circle cx="73.5" cy="52" r="1.8" fill="#fff"/>
+            <path d="M42 47 L38 44" stroke="#2c2c44" stroke-width="2" stroke-linecap="round"/>
+            <path d="M78 47 L82 44" stroke="#2c2c44" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="38" cy="64" rx="7" ry="4.5" fill="#ffb3c6" opacity=".85"/>
+            <ellipse cx="82" cy="64" rx="7" ry="4.5" fill="#ffb3c6" opacity=".85"/>
+            <path d="M55 66 Q60 72 65 66" stroke="#c96a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- 学生C：黄衣男孩，戴帽子 -->
+        <div class="kid kw-c">
+          <svg viewBox="0 0 120 158" aria-label="戴帽子的男孩">
+            <rect x="46" y="120" width="11" height="28" rx="5.5" fill="#5a5a7a"/>
+            <rect x="63" y="120" width="11" height="28" rx="5.5" fill="#5a5a7a"/>
+            <rect x="41" y="140" width="20" height="13" rx="6.5" fill="#6bcb77"/>
+            <rect x="59" y="140" width="20" height="13" rx="6.5" fill="#6bcb77"/>
+            <rect x="37" y="80" width="46" height="46" rx="18" fill="#ffd93d"/>
+            <rect x="22" y="86" width="13" height="32" rx="6.5" fill="#ffd93d" transform="rotate(-12 28 100)"/>
+            <circle cx="21" cy="118" r="7" fill="#ffdfc4"/>
+            <rect x="86" y="86" width="13" height="32" rx="6.5" fill="#ffd93d" transform="rotate(12 92 100)"/>
+            <circle cx="99" cy="118" r="7" fill="#ffdfc4"/>
+            <circle cx="60" cy="54" r="31" fill="#ffdfc4"/>
+            <path d="M29 56 C29 22 44 16 60 16 C76 16 91 22 91 56 C91 56 84 44 74 44 C64 44 60 50 60 50 C60 50 56 44 46 44 C36 44 29 56 29 56 Z" fill="#3a2a1a"/>
+            <path d="M26 40 Q60 4 94 40 L90 46 Q60 16 30 46 Z" fill="#ff6b6b"/>
+            <rect x="26" y="40" width="68" height="9" rx="4.5" fill="#e14b83"/>
+            <circle cx="60" cy="12" r="7" fill="#ffd93d"/>
+            <ellipse cx="48" cy="56" rx="4.5" ry="5.5" fill="#2c2c44"/>
+            <ellipse cx="72" cy="56" rx="4.5" ry="5.5" fill="#2c2c44"/>
+            <circle cx="49.5" cy="54" r="1.8" fill="#fff"/>
+            <circle cx="73.5" cy="54" r="1.8" fill="#fff"/>
+            <ellipse cx="38" cy="66" rx="7" ry="4.5" fill="#ffb3c6" opacity=".75"/>
+            <ellipse cx="82" cy="66" rx="7" ry="4.5" fill="#ffb3c6" opacity=".75"/>
+            <path d="M54 68 Q60 76 66 68" stroke="#c96a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- 学生D：紫衣女孩，丸子头，举星星 -->
+        <div class="kid kw-d">
+          <svg viewBox="0 0 120 158" aria-label="举星星的女孩">
+            <rect x="47" y="122" width="10" height="26" rx="5" fill="#ffdfc4"/>
+            <rect x="63" y="122" width="10" height="26" rx="5" fill="#ffdfc4"/>
+            <rect x="42" y="140" width="19" height="12" rx="6" fill="#ff7eb3"/>
+            <rect x="59" y="140" width="19" height="12" rx="6" fill="#ff7eb3"/>
+            <rect x="38" y="80" width="44" height="46" rx="18" fill="#a06cd5"/>
+            <rect x="23" y="86" width="12" height="30" rx="6" fill="#a06cd5" transform="rotate(-12 29 101)"/>
+            <circle cx="22" cy="116" r="6.5" fill="#ffdfc4"/>
+            <rect x="85" y="58" width="12" height="34" rx="6" fill="#a06cd5" transform="rotate(-32 91 75)"/>
+            <circle cx="102" cy="52" r="7" fill="#ffdfc4"/>
+            <path d="M102 26 L106 38 L119 38 L109 46 L113 58 L102 50 L91 58 L95 46 L85 38 L98 38 Z" fill="#ffd93d" stroke="#ffb800" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="60" cy="54" r="31" fill="#ffdfc4"/>
+            <path d="M29 56 C29 22 44 16 60 16 C76 16 91 22 91 56 C91 56 84 44 74 44 C64 44 60 50 60 50 C60 50 56 44 46 44 C36 44 29 56 29 56 Z" fill="#3a2a1a"/>
+            <circle cx="60" cy="16" r="10" fill="#3a2a1a"/>
+            <path d="M43 54 Q48 48 53 54" stroke="#2c2c44" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M67 54 Q72 48 77 54" stroke="#2c2c44" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="38" cy="64" rx="7" ry="4.5" fill="#ffb3c6" opacity=".85"/>
+            <ellipse cx="82" cy="64" rx="7" ry="4.5" fill="#ffb3c6" opacity=".85"/>
+            <path d="M53 66 Q60 76 67 66 Z" fill="#ff8fa3"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="rules">
+      <span class="rule-chip">🔤 看拼音选汉字</span>
+      <span class="rule-chip">🖼️ 看汉字选拼音</span>
+      <span class="rule-chip">👥 1~4人一起玩</span>
+    </div>
+
+    <button class="btn-main" id="goSetupBtn">开始游戏</button>
+  </section>
+
+  <!-- ===== 设置界面 ===== -->
+  <section class="screen hidden" id="setupScreen">
+    <div class="setup-title">🎯 选择闯关内容</div>
+
+    <div class="setup-group">
+      <label>选择范围</label>
+      <div class="seg" id="scopeSeg">
+        <button data-scope="all" class="active">全册</button>
+        <button data-scope="unit">按单元</button>
+        <button data-scope="lesson">按课</button>
+      </div>
+    </div>
+
+    <div class="picker hidden" id="unitPicker"></div>
+    <div class="picker hidden" id="lessonPicker"></div>
+
+    <div class="setup-group">
+      <label>每人题数</label>
+      <div class="seg" id="countSeg">
+        <button data-n="5">5题</button>
+        <button data-n="10" class="active">10题</button>
+        <button data-n="15">15题</button>
+        <button data-n="20">20题</button>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <label>玩家人数</label>
+      <div class="seg" id="playerSeg">
+        <button data-p="1" class="active">1人</button>
+        <button data-p="2">2人</button>
+        <button data-p="3">3人</button>
+        <button data-p="4">4人</button>
+      </div>
+    </div>
+
+    <div class="pool-info" id="poolInfo"></div>
+    <button class="btn-main" id="startBtn">开始闯关</button>
+  </section>
+
+  <!-- ===== 游戏界面 ===== -->
+  <section class="screen hidden" id="gameScreen">
+    <div class="hud">
+      <div class="hud-item btn-back" id="backToSetupBtn">↩️ 返回</div>
+      <div class="hud-item">⭐ <span id="scoreVal">0</span></div>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="hud-item" id="progressText">0/10</div>
+    </div>
+
+    <div class="players-bar hidden" id="playersBar"></div>
+
+    <div class="question-card">
+      <p class="question-text" id="questionText"></p>
+      <p class="turn-text hidden" id="turnText"></p>
+      <div id="targetDisplay"></div>
+    </div>
+
+    <div class="options" id="optionsBox"></div>
+  </section>
+
+  <!-- ===== 结果界面 ===== -->
+  <section class="screen hidden" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <h2 id="resultTitle"></h2>
+    <div class="stars" id="starsBox"></div>
+    <div class="rank-box hidden" id="rankBox"></div>
+    <p class="result-score" id="singleScoreLine">得分：<span id="finalScore">0</span> 分</p>
+    <p class="result-tip" id="resultTip"></p>
+    <button class="btn-main" id="againBtn">再来一局</button>
+  </section>
+
+</div>
+
+<!-- 答错提示弹窗 -->
+<div class="wrong-modal" id="wrongModal">
+  <div class="wrong-card">
+    <p class="wrong-title">💡 正确答案是</p>
+    <div class="wrong-hanzi" id="wrongHanzi"></div>
+    <div class="wrong-pinyin" id="wrongPinyin"></div>
+    <div class="wrong-word" id="wrongWord"></div>
+    <p class="wrong-tip">轻触屏幕继续</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     一、一年级上册识字表
+     数据结构升级：h|p1|w1|p2|w2
+     ============================================================ */
+  const U = (id, name, tag, lessons) => ({ id, name, tag, lessons });
+  const L = (id, name, str) => ({
+    id, name,
+    chars: str.split(',').map(s => {
+      const parts = s.split('|');
+      return { 
+        h: parts[0], 
+        p: parts[1], 
+        read: parts[2] || parts[0],
+        p2: parts[3] || null,
+        read2: parts[4] || null
+      };
+    }).filter(c => c.h !== '')
+  });
+
+  const CURRICULUM = [
+    U('u1', '第一单元', '识字', [
+      L('u1l1', '1 天地人', '天|tiān,地|dì|土地|de|慢慢地,人|rén,你|nǐ,我|wǒ,他|tā'),
+      L('u1l2', '2 金木水火土', '一|yī,二|èr,三|sān,四|sì,五|wǔ,上|shàng,下|xià'),
+      L('u1l3', '3 口耳目手足', '口|kǒu,耳|ěr,目|mù,手|shǒu,足|zú,站|zhàn,坐|zuò'),
+      L('u1l4', '4 日月山川', '日|rì,月|yuè,山|shān,川|chuān,水|shuǐ,火|huǒ,田|tián,禾|hé'),
+      L('u1l5', '语文园地一', '六|liù,七|qī,八|bā,九|jiǔ,十|shí')
+    ]),
+    U('u2', '第二单元', '汉语拼音', [
+      L('u2l1', '3 b p m f', '爸|bà,妈|mā'),
+      L('u2l2', '4 d t n l', '大|dà,马|mǎ,路|lù,土|tǔ'),
+      L('u2l3', '语文园地二', '本|běn,学|xué,校|xiào,班|bān,级|jí,姓|xìng,名|míng,王|wáng')
+    ]),
+    U('u3', '第三单元', '汉语拼音', [
+      L('u3l1', '5 g k h', '哥|gē,弟|dì,画|huà,花|huā'),
+      L('u3l2', '6 j q x', '打|dǎ,棋|qí,积|jī,木|mù'),
+      L('u3l3', '7 z c s', '字|zì,词|cí,句|jù,子|zǐ'),
+      L('u3l4', '8 zh ch sh r', '桌|zhuō,纸|zhǐ,读|dú,书|shū'),
+      L('u3l5', '9 y w', '鱼|yú,鸭|yā,乌|wū,鸦|yā'),
+      L('u3l6', '语文园地三', '午|wǔ,星|xīng,期|qī,语|yǔ,文|wén,数|shù,写|xiě,会|huì')
+    ]),
+    U('u4', '第四单元', '汉语拼音', [
+      L('u4l1', '10 ai ei ui', '白|bái,菜|cài,西|xī,瓜|guā,锅|guō'),
+      L('u4l2', '11 ao ou iu', '小|xiǎo,桥|qiáo,流|liú,柳|liǔ'),
+      L('u4l3', '12 ie üe er', '开|kāi,雪|xuě,夜|yè,色|sè,美|měi'),
+      L('u4l4', '语文园地四', '晚|wǎn,昨|zuó,今|jīn,明|míng,个|gè,这|zhè,去|qù,年|nián')
+    ]),
+    U('u5', '第五单元', '阅读', [
+      L('u5l1', '1 秋天', '秋|qiū,气|qì,了|le|黄了|liǎo|了不起,树|shù,叶|yè,片|piàn,从|cóng,来|lái,飞|fēi'),
+      L('u5l2', '2 江南', '江|jiāng,南|nán,可|kě,采|cǎi,莲|lián,戏|xì,间|jiān,东|dōng,北|běi'),
+      L('u5l3', '3 雪地里的小画家', '的|de,家|jiā,鸡|jī,竹|zhú,牙|yá,用|yòng,几|jǐ|几步|jī|几乎,步|bù,没|méi|没有|mò|淹没,参|cān,加|jiā'),
+      L('u5l4', '4 四季', '鸟|niǎo,说|shuō,是|shì,春|chūn,青|qīng,蛙|wā,夏|xià,着|zhe|看着|zháo|睡着,皮|pí,就|jiù'),
+      L('u5l5', '语文园地五', '')
+    ]),
+    U('u6', '第六单元', '识字', [
+      L('u6l1', '5 对韵歌', '对|duì,云|yún,雨|yǔ,风|fēng,花|huā,鸟|niǎo,虫|chóng'),
+      L('u6l2', '6 日月明', '力|lì,尖|jiān,尘|chén,众|zhòng,双|shuāng,林|lín,森|sēn,不|bù,条|tiáo,心|xīn'),
+      L('u6l3', '7 小书包', '包|bāo,尺|chǐ,作|zuò,业|yè,笔|bǐ,刀|dāo,宝|bǎo,贝|bèi,少|shǎo,课|kè'),
+      L('u6l4', '8 升国旗', '升|shēng,国|guó,旗|qí,中|zhōng,们|men,声|shēng,起|qǐ,多|duō,么|me,向|xiàng'),
+      L('u6l5', '语文园地六', '老|lǎo,师|shī,工|gōng,厂|chǎng,医|yī,院|yuàn,生|shēng,门|mén,卫|wèi')
+    ]),
+    U('u7', '第七单元', '阅读', [
+      L('u7l1', '5 小小的船', '船|chuán,弯|wān,儿|ér,两|liǎng,头|tóu,在|zài,里|lǐ,看|kàn,见|jiàn,闪|shǎn'),
+      L('u7l2', '6 影子', '影|yǐng,前|qián,常|cháng,黑|hēi,狗|gǒu,左|zuǒ,右|yòu,它|tā,好|hǎo,朋|péng,友|yǒu'),
+      L('u7l3', '7 两件宝', '件|jiàn,有|yǒu,和|hé,做|zuò,也|yě,办|bàn,到|dào,又|yòu,才|cái,能|néng'),
+      L('u7l4', '语文园地七', '爷|yé,奶|nǎi,叔|shū,姐|jiě,妹|mèi')
+    ]),
+    U('u8', '第八单元', '阅读', [
+      L('u8l1', '8 比尾巴', '比|bǐ,尾|wěi,巴|bā,谁|shuí,长|cháng|长短|zhǎng|长大,短|duǎn,把|bǎ,伞|sǎn,兔|tù,最|zuì,公|gōng'),
+      L('u8l2', '9 乌鸦喝水', '喝|hē,只|zhī|一只|zhǐ|只有,处|chù,找|zhǎo,着|zháo|睡着|zhe|看着,许|xǔ,石|shí,出|chū,法|fǎ,放|fàng,进|jìn,高|gāo'),
+      L('u8l3', '10 雨点儿', '点|diǎn,数|shǔ|数不清|shù|数学,彩|cǎi,半|bàn,空|kōng|天空|kòng|有空,问|wèn,回|huí,答|dá,方|fāng,久|jiǔ,更|gèng,长|cháng|长短|zhǎng|长大'),
+      L('u8l4', '语文园地八', '牛|niú,羊|yáng,爪|zhǎo,元|yuán,拼|pīn,音|yīn')
+    ])
+  ];
+
+  // 构建全局字库
+  const ALL_CHARS = [];
+  CURRICULUM.forEach(u => u.lessons.forEach(l => l.chars.forEach(c => {
+    c.unitId = u.id; c.unitName = u.name;
+    c.lessonId = l.id; c.lessonName = l.name;
+    ALL_CHARS.push(c);
+  })));
+
+  /* ============================================================
+     二、工具函数
+     ============================================================ */
+  const $ = id => document.getElementById(id);
+
+  function shuffle(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  /* ---- 音效 ---- */
+  let audioCtx = null;
+  function playTone(freq, dur, type){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      gain.gain.setValueAtTime(0.13, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+
+  /* ---- 语音朗读 ---- */
+  function speak(text){
+    if(!('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; u.rate = 0.72; u.pitch = 1.25;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---- 提示条 ---- */
+  let toastTimer = null;
+  function showToast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+  }
+
+  /* ---- 彩带 ---- */
+  function burstConfetti(){
+    const emojis = ['⭐','🌟','✨','🎉','💖','🌈','🍬','🎈','🏅','🍭'];
+    for(let i = 0; i < 14; i++){
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.textContent = pick(emojis);
+      el.style.left = (22 + Math.random() * 56) + 'vw';
+      el.style.top  = (12 + Math.random() * 26) + 'vh';
+      el.style.fontSize = (1.1 + Math.random() * 1.4) + 'rem';
+      el.style.animationDelay = (Math.random() * 0.2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1900);
+    }
+  }
+
+  /* ============================================================
+     三、全局状态
+     ============================================================ */
+  const app = {
+    mode: 1,
+    scopeType: 'all',
+    scopeUnit: null,
+    scopeLesson: null,
+    perPlayer: 10,
+    players: [],
+    currentPlayer: 0,
+    queue: [],
+    qIndex: 0,
+    locked: false,
+    advanceTimer: null
+  };
+
+  /* ============================================================
+     四、界面切换
+     ============================================================ */
+  function showScreen(id){
+    ['startScreen','setupScreen','gameScreen','resultScreen'].forEach(sid => {
+      $(sid).classList.toggle('hidden', sid !== id);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ============================================================
+     五、字池与设置界面
+     ============================================================ */
+  function getPool(){
+    if(app.scopeType === 'all') return ALL_CHARS;
+    if(app.scopeType === 'unit'){
+      const u = CURRICULUM.find(x => x.id === app.scopeUnit);
+      if(!u) return [];
+      let arr = [];
+      u.lessons.forEach(l => arr = arr.concat(l.chars));
+      return arr;
+    }
+    if(app.scopeType === 'lesson'){
+      const u = CURRICULUM.find(x => x.id === app.scopeUnit);
+      if(!u) return [];
+      const l = u.lessons.find(x => x.id === app.scopeLesson);
+      return l ? l.chars : [];
+    }
+    return ALL_CHARS;
+  }
+
+  function uniqueChars(pool){
+    const seen = new Set();
+    const out = [];
+    pool.forEach(w => { if(!seen.has(w.h)){ seen.add(w.h); out.push(w); } });
+    return out;
+  }
+
+  function updatePoolInfo(){
+    const pool = uniqueChars(getPool());
+    const info = $('poolInfo');
+    if(app.scopeType === 'unit' && !app.scopeUnit){
+      info.textContent = '👆 请选择一个单元';
+      return;
+    }
+    if(app.scopeType === 'lesson' && !app.scopeLesson){
+      info.textContent = app.scopeUnit ? '👆 请选择一课' : '👆 请先选择单元，再选课';
+      return;
+    }
+    if(pool.length === 0){
+      info.textContent = '当前范围没有汉字';
+      return;
+    }
+    const total = app.perPlayer * app.mode;
+    let msg = '当前范围共 ' + pool.length + ' 个汉字';
+    if(total > pool.length) msg += '（题目会循环出现）';
+    info.textContent = msg;
+  }
+
+  function renderUnitPicker(){
+    const box = $('unitPicker');
+    box.innerHTML = '';
+    CURRICULUM.forEach(u => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = u.name + ' · ' + u.tag;
+      if(app.scopeUnit === u.id) b.classList.add('active');
+      b.onclick = () => {
+        app.scopeUnit = u.id;
+        app.scopeLesson = null;
+        renderUnitPicker();
+        if(app.scopeType === 'lesson'){
+          renderLessonPicker(u);
+        }else{
+          $('lessonPicker').classList.add('hidden');
+          $('lessonPicker').innerHTML = '';
+        }
+        updatePoolInfo();
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function renderLessonPicker(unit){
+    const box = $('lessonPicker');
+    box.innerHTML = '';
+    box.classList.remove('hidden');
+    unit.lessons.forEach(l => {
+      if(l.chars.length === 0) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = l.name;
+      if(app.scopeLesson === l.id) b.classList.add('active');
+      b.onclick = () => {
+        app.scopeLesson = l.id;
+        renderLessonPicker(unit);
+        updatePoolInfo();
+      };
+      box.appendChild(b);
+    });
+  }
+
+  /* ---- 范围切换 ---- */
+  $('scopeSeg').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    app.scopeType = btn.dataset.scope;
+    app.scopeUnit = null;
+    app.scopeLesson = null;
+    [...$('scopeSeg').children].forEach(b => b.classList.toggle('active', b === btn));
+
+    $('unitPicker').classList.toggle('hidden', app.scopeType === 'all');
+    $('lessonPicker').classList.add('hidden');
+    $('lessonPicker').innerHTML = '';
+
+    if(app.scopeType !== 'all') renderUnitPicker();
+    updatePoolInfo();
+  });
+
+  /* ---- 题数切换 ---- */
+  $('countSeg').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    app.perPlayer = parseInt(btn.dataset.n, 10);
+    [...$('countSeg').children].forEach(b => b.classList.toggle('active', b === btn));
+    updatePoolInfo();
+  });
+
+  /* ---- 人数切换 ---- */
+  $('playerSeg').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    app.mode = parseInt(btn.dataset.p, 10);
+    [...$('playerSeg').children].forEach(b => b.classList.toggle('active', b === btn));
+    updatePoolInfo();
+  });
+
+  /* ============================================================
+     六、出题队列
+     ============================================================ */
+  function buildQueue(){
+    const pool = uniqueChars(getPool());
+    const total = app.perPlayer * app.mode;
+    if(pool.length === 0) return [];
+
+    let result = [];
+    while(result.length < total){
+      const batch = shuffle(pool.slice());
+      for(const w of batch){
+        if(result.length >= total) break;
+        result.push(w);
+      }
+    }
+    
+    // 分配题型
+    return result.map(w => {
+      let type;
+      if (w.p2) {
+        // 多音字：100% 考词语拼音(C)
+        type = 'C';
+      } else {
+        // 普通字：50% 考拼音选字(A)，50% 考字选拼音(B)
+        type = Math.random() < 0.5 ? 'A' : 'B';
+      }
+      return { word: w, type: type };
+    });
+  }
+
+  /* ============================================================
+     七、生成选项
+     ============================================================ */
+  function makeOptions(correct, type){
+    let opts = [correct];
+    const pool = shuffle(ALL_CHARS.slice());
+    
+    if (type === 'C') {
+      // 看词语选拼音
+      const usedP = new Set([correct.p]);
+      if (correct.p2) {
+        opts.push({ h: correct.h, p: correct.p2, read: correct.read2 });
+        usedP.add(correct.p2);
+      }
+      for (const w of pool) {
+        if (opts.length >= 4) break;
+        if (usedP.has(w.p)) continue;
+        opts.push(w);
+        usedP.add(w.p);
+      }
+    } else {
+      // A和B
+      const usedP = new Set([correct.p]);
+      const usedH = new Set([correct.h]);
+      for (const w of pool) {
+        if (opts.length >= 4) break;
+        if (usedP.has(w.p) || usedH.has(w.h)) continue;
+        opts.push(w);
+        usedP.add(w.p);
+        usedH.add(w.h);
+      }
+    }
+    return shuffle(opts);
+  }
+
+  /* ============================================================
+     八、游戏流程
+     ============================================================ */
+  function startGame(){
+    if(app.scopeType === 'unit' && !app.scopeUnit){ showToast('请先选择一个单元哦'); return; }
+    if(app.scopeType === 'lesson' && !app.scopeLesson){ showToast('请先选择一课哦'); return; }
+
+    app.queue = buildQueue();
+    if(app.queue.length === 0){ showToast('当前范围没有汉字'); return; }
+
+    app.players = Array.from({ length: app.mode }, (_, i) => ({
+      name: '玩家' + (i + 1),
+      score: 0,
+      correct: 0
+    }));
+    app.qIndex = 0;
+    app.locked = false;
+
+    showScreen('gameScreen');
+    renderPlayersBar();
+    renderQuestion();
+  }
+
+  function renderPlayersBar(){
+    const bar = $('playersBar');
+    if(app.mode <= 1){
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
+      return;
+    }
+    bar.classList.remove('hidden');
+    bar.innerHTML = '';
+    app.players.forEach((p, i) => {
+      const d = document.createElement('div');
+      d.className = 'player-chip' + (i === app.currentPlayer ? ' active' : '');
+      d.innerHTML = '<span class="pname">' + p.name + '</span>' +
+                    '<span class="pscore">' + p.score + '</span>';
+      bar.appendChild(d);
+    });
+  }
+
+  function renderQuestion(){
+    $('wrongModal').classList.remove('show');
+
+    const item = app.queue[app.qIndex];
+    const correct = item.word;
+    const type = item.type;
+
+    app.currentPlayer = app.qIndex % app.mode;
+    app.locked = false;
+
+    const current = app.players[app.currentPlayer];
+    $('scoreVal').textContent = current.score;
+    $('progressFill').style.width = (app.qIndex / app.queue.length * 100) + '%';
+    $('progressText').textContent = (app.qIndex + 1) + '/' + app.queue.length;
+
+    if(app.mode > 1){
+      $('turnText').textContent = '👉 轮到 ' + current.name;
+      $('turnText').classList.remove('hidden');
+    }else{
+      $('turnText').classList.add('hidden');
+    }
+
+    renderPlayersBar();
+
+    $('questionText').textContent =
+      type === 'A' ? '读一读，这是哪个字？' : 
+      type === 'B' ? '看一看，这个字的拼音是？' : '读一读，红字的拼音是？';
+
+    const target = $('targetDisplay');
+    if(type === 'A'){
+      target.innerHTML = '<div class="pinyin-big">' + correct.p + '</div>';
+    }else if(type === 'B'){
+      target.innerHTML = '<div class="hanzi-big big">' + correct.h + '</div>';
+    }else if(type === 'C'){
+      let wordText = correct.read;
+      let high = wordText.replace(correct.h, `<span class="highlight">${correct.h}</span>`);
+      target.innerHTML = `<div class="word-big">${high}</div>`;
+    }
+
+    const opts = makeOptions(correct, type);
+    const box = $('optionsBox');
+    box.innerHTML = '';
+    opts.forEach(w => {
+      const b = document.createElement('button');
+      b.className = 'option';
+      b.type = 'button';
+      b.dataset.h = w.h;
+      b.dataset.p = w.p;
+      b.dataset.read = w.read;
+
+      if(type === 'A'){
+        b.innerHTML = '<span class="opt-hanzi">' + w.h + '</span>';
+      }else if(type === 'B'){
+        b.innerHTML = '<span class="opt-pinyin">' + w.p + '</span>';
+      }else if(type === 'C'){
+        b.innerHTML = '<span class="opt-pinyin">' + w.p + '</span>';
+      }
+
+      b.addEventListener('click', () => choose(b, w, correct, type));
+      box.appendChild(b);
+    });
+  }
+
+  function nextQuestion(){
+    $('wrongModal').classList.remove('show');
+    if(app.qIndex >= app.queue.length) showResult();
+    else renderQuestion();
+  }
+
+  function choose(btn, word, correct, type){
+    if(app.locked) return;
+    app.locked = true;
+
+    document.querySelectorAll('.option').forEach(o => o.classList.add('disabled'));
+
+    let isRight = false;
+    if (type === 'A') isRight = (word.h === correct.h);
+    else if (type === 'B') isRight = (word.p === correct.p && word.h === correct.h);
+    else if (type === 'C') isRight = (word.p === correct.p);
+
+    const player = app.players[app.currentPlayer];
+
+    if(isRight){
+      btn.classList.add('correct');
+      player.score += 10;
+      player.correct++;
+
+      playTone(880, 0.12);
+      setTimeout(() => playTone(1320, 0.16), 110);
+      speak(correct.read || correct.h); 
+      burstConfetti();
+      showToast('答对啦，+10 分 🎉');
+      $('scoreVal').textContent = player.score;
+    }else{
+      btn.classList.add('wrong');
+      playTone(200, 0.28, 'sawtooth');
+      
+      document.querySelectorAll('.option').forEach(o => {
+        if (type === 'C') {
+          if (o.dataset.p === correct.p) o.classList.add('correct');
+        } else {
+          if (o.dataset.h === correct.h && o.dataset.p === correct.p) o.classList.add('correct');
+        }
+      });
+
+      $('wrongHanzi').textContent = correct.h;
+      $('wrongPinyin').textContent = correct.p;
+      
+      const readText = correct.read || correct.h;
+      if(readText !== correct.h) {
+        $('wrongWord').textContent = '（词语：' + readText + '）';
+        $('wrongWord').style.display = 'block';
+      } else {
+        $('wrongWord').style.display = 'none';
+      }
+      
+      $('wrongModal').classList.add('show');
+
+      setTimeout(() => {
+        speak(readText);
+      }, 350);
+
+      showToast('没关系，记住这个字哦～💡');
+    }
+
+    renderPlayersBar();
+    app.qIndex++;
+
+    clearTimeout(app.advanceTimer);
+    
+    app.advanceTimer = setTimeout(() => {
+      nextQuestion();
+    }, isRight ? 1100 : 3500);
+
+    $('wrongModal').onclick = () => {
+      if(!isRight){
+        clearTimeout(app.advanceTimer);
+        nextQuestion();
+      }
+    };
+  }
+
+  /* ============================================================
+     九、结果界面
+     ============================================================ */
+  function showResult(){
+    $('progressFill').style.width = '100%';
+
+    if(app.mode <= 1){
+      const player = app.players[0];
+      const total = app.queue.length;
+      const acc = player.correct / total;
+      const stars = acc >= 0.9 ? 3 : (acc >= 0.6 ? 2 : 1);
+
+      $('starsBox').classList.remove('hidden');
+      $('rankBox').classList.add('hidden');
+      $('singleScoreLine').classList.remove('hidden');
+
+      const starsBox = $('starsBox');
+      starsBox.innerHTML = '';
+      for(let i = 0; i < 3; i++){
+        const s = document.createElement('span');
+        s.className = 'star' + (i < stars ? ' filled' : '');
+        s.textContent = i < stars ? '★' : '☆';
+        s.style.animationDelay = (i * 0.16) + 's';
+        starsBox.appendChild(s);
+      }
+
+      if(stars === 3){
+        $('resultEmoji').textContent = '🏆';
+        $('resultTitle').textContent = '太棒啦，拼音小达人！';
+        $('resultTip').textContent = '全部掌握啦，快去挑战更多汉字吧～';
+      }else if(stars === 2){
+        $('resultEmoji').textContent = '🎉';
+        $('resultTitle').textContent = '很不错哦，继续加油！';
+        $('resultTip').textContent = '再把声调读准一点，就更厉害啦！';
+      }else{
+        $('resultEmoji').textContent = '🌱';
+        $('resultTitle').textContent = '别灰心，再试一次吧！';
+        $('resultTip').textContent = '大声读出拼音，慢慢就记住啦～';
+      }
+
+      $('finalScore').textContent = player.score;
+      $('finalScore').parentElement.classList.remove('hidden');
+
+    }else{
+      $('starsBox').classList.add('hidden');
+      $('rankBox').classList.remove('hidden');
+      $('singleScoreLine').classList.add('hidden');
+
+      $('resultEmoji').textContent = '🏆';
+      $('resultTitle').textContent = '比赛结束！';
+
+      const sorted = app.players
+        .map((p, i) => ({ ...p, idx: i }))
+        .sort((a, b) => b.score - a.score);
+
+      const medal = ['🥇','🥈','🥉','🎖️'];
+      const rankBox = $('rankBox');
+      rankBox.innerHTML = '';
+      sorted.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'rank-row';
+        row.innerHTML =
+          '<span class="rank-medal">' + medal[i] + '</span>' +
+          '<span class="rank-name">' + p.name + '</span>' +
+          '<span class="rank-score">' + p.score + ' 分</span>';
+        rankBox.appendChild(row);
+      });
+
+      const top = sorted[0];
+      const tied = sorted.filter(p => p.score === top.score).length > 1;
+      $('resultTip').textContent = tied
+        ? '哇！冠军不分上下，大家都是小能手！👏'
+        : '恭喜 ' + top.name + ' 获得冠军！👏';
+    }
+
+    showScreen('resultScreen');
+    burstConfetti();
+    playTone(660, 0.14);
+    setTimeout(() => playTone(880, 0.16), 150);
+    setTimeout(() => playTone(1180, 0.24), 300);
+  }
+
+  /* ============================================================
+     十、按钮事件
+     ============================================================ */
+  $('goSetupBtn').addEventListener('click', () => {
+    updatePoolInfo();
+    showScreen('setupScreen');
+  });
+
+  $('startBtn').addEventListener('click', startGame);
+
+  $('backToSetupBtn').addEventListener('click', () => {
+    window.speechSynthesis.cancel();
+    clearTimeout(app.advanceTimer);
+    $('wrongModal').classList.remove('show');
+    updatePoolInfo();
+    showScreen('setupScreen');
+  });
+
+  $('againBtn').addEventListener('click', () => {
+    updatePoolInfo();
+    showScreen('setupScreen');
+  });
+
+  /* 首次交互解锁音频 */
+  document.addEventListener('click', function unlock(){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+    }catch(e){}
+  }, { once: true });
+
+})();
+</script>
+</body>
+</html>
