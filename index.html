@@ -2784,6 +2784,22 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 .games-main{max-width:1080px;margin:0 auto;padding:8px 24px 64px}
 .games-lead{margin:0 0 18px;font-size:14px;color:var(--ink-soft);line-height:1.7}
 .games-note{margin:22px 0 0;font-size:12px;color:var(--ink-soft);text-align:center}
+.games-lead--quick{margin-top:24px}
+.garden-launch{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px;
+  min-height:180px;padding:26px 28px;border:2px solid #cbdcb5;border-radius:24px;
+  color:#244b38;background:linear-gradient(120deg,#fffdf8,#edf6df);text-decoration:none;
+  box-shadow:0 8px 0 rgba(66,103,59,.08);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.garden-launch:hover{transform:translateY(-2px);border-color:#8fb36c;box-shadow:0 11px 0 rgba(66,103,59,.08)}
+.garden-launch:active{transform:translateY(1px)}
+.garden-launch-art{display:grid;place-items:center;width:82px;height:82px;border-radius:24px;background:#dfefca;font-size:48px}
+.garden-launch-copy{display:flex;flex-direction:column;gap:7px;min-width:0}
+.garden-launch-kicker{align-self:flex-start;padding:3px 9px;border-radius:999px;background:#d9ebc2;color:#3e7148;font-size:11px;font-weight:800}
+.garden-launch-copy strong{font-size:28px;line-height:1.2;color:#244b38}
+.garden-launch-copy>span:not(.garden-launch-kicker){font-size:14px;line-height:1.65;color:#506957}
+.garden-launch-copy small{font-size:12px;color:#5f765f}
+.garden-launch-action{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;font-weight:800;color:#3e7148}
 .games-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .game-card{
   display:flex;flex-direction:column;gap:12px;padding:20px;
@@ -2899,6 +2915,10 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 }
 @media (max-width:620px){
   .games-main{padding:6px 16px 48px}
+  .garden-launch{grid-template-columns:auto minmax(0,1fr);gap:14px;min-height:0;padding:20px}
+  .garden-launch-art{width:58px;height:58px;border-radius:18px;font-size:34px}
+  .garden-launch-copy strong{font-size:23px}
+  .garden-launch-action{grid-column:1/-1;justify-content:space-between;padding-top:12px;border-top:1px solid #cbdcb5}
   .game-hud{padding:10px 14px;gap:8px}
   .game-hud-title{font-size:13px}
   .game-hud-stats{gap:9px;font-size:13px}
@@ -3033,7 +3053,7 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .teacher-tab { transition: none; }
+  .teacher-tab, .garden-launch { transition: none; }
 }
 
 /* 课外发现 · 离线版排版微调（组件样式复用 assets/style.css） */
@@ -4619,7 +4639,17 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
       <div class="topbar-tools"></div>
     </header>
     <main class="games-main">
-      <p class="games-lead">一局一分钟。小游戏单独记最高分，不算进做题统计，也不进复习本。</p>
+      <a class="garden-launch" id="gardenLaunch" href="./garden-defense.html" aria-label="开始芽芽守护者三科学习塔防">
+        <span class="garden-launch-art" aria-hidden="true">🌱</span>
+        <span class="garden-launch-copy">
+          <span class="garden-launch-kicker">三科进阶塔防</span>
+          <strong>芽芽守护者</strong>
+          <span>答题收集雨露，种下植物守住花园。可以选单科，也可以挑战三科混合。</span>
+          <small>5 个关卡 · 3 种难度 · 每日挑战与无尽模式</small>
+        </span>
+        <span class="garden-launch-action">开始守卫 <span aria-hidden="true">→</span></span>
+      </a>
+      <p class="games-lead games-lead--quick">下面三个小游戏一局一分钟，单独记最高分，不算进做题统计，也不进复习本。</p>
       <div class="games-grid" id="gamesGrid"></div>
       <p class="games-note">建议家长陪着玩第一局，讲讲规则。</p>
     </main>

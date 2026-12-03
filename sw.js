@@ -1,6 +1,6 @@
 // 由 scripts/build-offline.mjs 生成，缓存版本随页面内容变化。
-const CACHE = 'ace-offline-3efc9017c3';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './pinyin-adventure.html'];
+const CACHE = 'ace-offline-9826e254b4';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './pinyin-adventure.html', './garden-defense.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -20,9 +20,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (event.request.mode === 'navigate') {
-    const fallback = new URL(event.request.url).pathname.endsWith('/pinyin-adventure.html')
-      ? './pinyin-adventure.html'
-      : './index.html';
+    const pathname = new URL(event.request.url).pathname;
+    const fallback = pathname.endsWith('/garden-defense.html')
+      ? './garden-defense.html'
+      : pathname.endsWith('/pinyin-adventure.html')
+        ? './pinyin-adventure.html'
+        : './index.html';
     event.respondWith(fetch(event.request).catch(() => caches.match(fallback)));
     return;
   }
