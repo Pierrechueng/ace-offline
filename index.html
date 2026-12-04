@@ -2800,6 +2800,16 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 .garden-launch-copy>span:not(.garden-launch-kicker){font-size:14px;line-height:1.65;color:#506957}
 .garden-launch-copy small{font-size:12px;color:#5f765f}
 .garden-launch-action{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;font-weight:800;color:#3e7148}
+/* 书山江湖：外部入口，古风墨蓝配色 */
+.xian-launch{margin-top:18px;border-color:#c4cddb;background:linear-gradient(120deg,#fffdf8,#eef2f9);color:#2c3d55;box-shadow:0 8px 0 rgba(44,61,85,.07)}
+.xian-launch:hover{border-color:#8fa3c2;box-shadow:0 11px 0 rgba(44,61,85,.07)}
+.xian-launch .garden-launch-art{background:#dde6f2}
+.xian-launch .garden-launch-kicker{background:#dde6f2;color:#3a5573}
+.xian-launch .garden-launch-copy strong{color:#2c3d55}
+.xian-launch .garden-launch-copy>span:not(.garden-launch-kicker){color:#54687f}
+.xian-launch .garden-launch-copy small{color:#6a7b90}
+.xian-launch .garden-launch-action{color:#3a5573}
+.xian-launch-outside{font-style:normal;font-size:11px;font-weight:800;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:999px;background:#e6ecf4;color:#3a5573}
 .games-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .game-card{
   display:flex;flex-direction:column;gap:12px;padding:20px;
@@ -4648,6 +4658,16 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           <small>5 个关卡 · 3 种难度 · 每日挑战与无尽模式</small>
         </span>
         <span class="garden-launch-action">开始守卫 <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="garden-launch xian-launch" id="xianLaunch" href="https://ai-cloud-d6g40gw6a8d67cb5e-1254310106.tcloudbaseapp.com" target="_blank" rel="noopener noreferrer" aria-label="打开书山江湖：三科答题修仙养成游戏（外部网站）">
+        <span class="garden-launch-art" aria-hidden="true">⚔️</span>
+        <span class="garden-launch-copy">
+          <span class="garden-launch-kicker">答题修仙养成</span>
+          <strong>书山江湖 <em class="xian-launch-outside">外部</em></strong>
+          <span>语文、数学、英语各是一门派，答对攒修为、破境界。三科均衡才长得最快。</span>
+          <small>三色门派立绘 · 藏经阁兑换 · 横屏同屏切磋</small>
+        </span>
+        <span class="garden-launch-action">进入江湖 <span aria-hidden="true">↗</span></span>
       </a>
       <p class="games-lead games-lead--quick">下面三个小游戏一局一分钟，单独记最高分，不算进做题统计，也不进复习本。</p>
       <div class="games-grid" id="gamesGrid"></div>
