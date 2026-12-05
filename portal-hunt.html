@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2440">
+<meta name="description" content="密室寻门：控制小人在一间间房子里找隐蔽的蓝色时空小门和圈圈，找到全部就能穿梭下一关。离线小游戏。">
+<title>密室寻门 · 时空穿梭小游戏</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b2440'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%2363c8ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2363c8ff'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#24304a;
+    --paper:#f2ecdc;
+    --surface:#fffdf6;
+    --line:#d8cfb8;
+    --blue:#3aa8e8;
+    --blue-deep:#1f7fc4;
+    --night:#1b2440;
+    --gold:#f2c84b;
+    --radius:18px;
+    --font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--font);background:var(--paper);color:var(--ink);
+    display:flex;flex-direction:column;min-height:100svh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header.top{
+    display:flex;align-items:center;gap:12px;padding:12px 18px;
+    border-bottom:1px solid var(--line);background:var(--surface);
+  }
+  .top .back{
+    border:2px solid var(--line);background:var(--paper);border-radius:12px;
+    padding:7px 12px;font-family:inherit;font-weight:700;cursor:pointer;
+  }
+  .top h1{font-size:18px;margin:0;flex:1}
+  .top .hud{display:flex;gap:16px;font-weight:800;font-variant-numeric:tabular-nums}
+  .hud .chip{background:#eef4fb;border:1px solid #cfe3f2;border-radius:999px;padding:5px 12px;font-size:14px}
+  .hud .chip b{color:var(--blue-deep)}
+
+  main{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 12px 28px}
+  .stage-wrap{width:min(960px,100%)}
+  #stage{
+    width:100%;display:block;border-radius:var(--radius);
+    background:#2a2318;box-shadow:0 18px 40px rgba(40,30,10,.25);
+    touch-action:none;cursor:crosshair;
+  }
+  .tip{margin:0;text-align:center;font-size:14px;color:#6b6350;line-height:1.7}
+  .tip b{color:var(--blue-deep)}
+
+  /* 覆盖层：开始 / 通关 */
+  .overlay{
+    position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    background:rgba(20,24,40,.62);padding:20px;
+  }
+  .panel{
+    width:min(440px,100%);background:var(--surface);border-radius:26px;padding:30px 26px;
+    text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.35);
+  }
+  .panel .emoji{font-size:54px;line-height:1}
+  .panel h2{margin:14px 0 8px;font-size:26px}
+  .panel p{margin:0 0 20px;color:#6b6350;font-size:15px;line-height:1.7}
+  .btn{
+    min-height:50px;padding:12px 26px;border:0;border-radius:14px;font-family:inherit;
+    font-weight:800;font-size:16px;cursor:pointer;color:#fff;background:var(--blue-deep);
+    box-shadow:0 4px 0 #155f94;
+  }
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.secondary{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 #cfc6ab}
+
+  /* 方向键 */
+  .dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:8px;margin-top:4px}
+  .dpad button{
+    border:2px solid var(--line);background:var(--surface);border-radius:16px;font-size:22px;
+    font-weight:800;color:var(--ink);cursor:pointer;
+  }
+  .dpad button:active{background:#e9f3fb}
+  .dpad .up{grid-column:2;grid-row:1}
+  .dpad .left{grid-column:1;grid-row:2}
+  .dpad .down{grid-column:2;grid-row:2}
+  .dpad .right{grid-column:3;grid-row:2}
+
+  /* 找到提示飘字 */
+  .float{
+    position:fixed;z-index:20;pointer-events:none;font-weight:800;font-size:18px;color:var(--gold);
+    text-shadow:0 2px 4px rgba(0,0,0,.4);animation:rise 1s ease-out forwards;
+  }
+  @keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+
+  @media (min-width:760px){
+    .controls{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="back" type="button" id="backBtn">← 返回</button>
+  <h1>🚪 密室寻门</h1>
+  <div class="hud">
+    <span class="chip">关卡 <b id="hudLevel">1</b></span>
+    <span class="chip">找到 <b id="hudFound">0</b>/<b id="hudTotal">0</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="stage-wrap">
+    <canvas id="stage" width="960" height="560" aria-label="密室游戏画面"></canvas>
+  </div>
+  <p class="tip">控制小人在房间里走动，找到所有<b>隐蔽的蓝色小门 / 圈圈</b>，靠近就会被吸进去。键盘方向键 / WASD，手机可用下方按钮。</p>
+
+  <div class="controls">
+    <div class="dpad">
+      <button class="up" type="button" data-dir="up" aria-label="上">▲</button>
+      <button class="left" type="button" data-dir="left" aria-label="左">◀</button>
+      <button class="down" type="button" data-dir="down" aria-label="下">▼</button>
+      <button class="right" type="button" data-dir="right" aria-label="右">▶</button>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="startOverlay">
+  <div class="panel">
+    <div class="emoji">🔮</div>
+    <h2>密室寻门</h2>
+    <p>每间屋子里都藏着几个<b>蓝色时空小门</b>和<b>穿梭圈圈</b>，躲在家具、角落和阴影里。带着小人走过去，把它们全部找出来，就能通往下一间密室！</p>
+    <button class="btn" type="button" id="startBtn">开始寻找</button>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay" hidden>
+  <div class="panel">
+    <div class="emoji" id="winEmoji">🏆</div>
+    <h2 id="winTitle">通关啦！</h2>
+    <p id="winDesc"></p>
+    <button class="btn" type="button" id="nextBtn">下一间密室</button>
+    <button class="btn secondary" type="button" id="replayBtn" style="margin-left:8px">再玩一次</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+
+  const hudLevel = document.getElementById("hudLevel");
+  const hudFound = document.getElementById("hudFound");
+  const hudTotal = document.getElementById("hudTotal");
+  const startOverlay = document.getElementById("startOverlay");
+  const winOverlay = document.getElementById("winOverlay");
+  const winTitle = document.getElementById("winTitle");
+  const winDesc = document.getElementById("winDesc");
+  const winEmoji = document.getElementById("winEmoji");
+
+  // ---------- 房间布置（家具作为遮挡，门藏在它们附近/后面） ----------
+  // 家具类型：墙、柜子、沙发、桌子、床、书架、地毯、箱子、盆栽、画、楼梯
+  function furnitureForLevel(level){
+    // 每一关布局不同，避免一眼看穿
+    const layouts = [
+      [
+        {t:"cabinet", x:60,  y:120, w:120,h:180},
+        {t:"sofa",    x:330, y:360, w:240,h:110},
+        {t:"table",   x:640, y:150, w:170,h:120},
+        {t:"bed",     x:700, y:380, w:180,h:120},
+        {t:"plant",   x:850, y:80,  w:60, h:110},
+        {t:"box",     x:120, y:420, w:80, h:70},
+        {t:"rug",     x:360, y:150, w:220,h:150},
+      ],
+      [
+        {t:"bookshelf", x:40,  y:100, w:90, h:300},
+        {t:"table",     x:260, y:120, w:180,h:100},
+        {t:"bed",       x:560, y:120, w:190,h:120},
+        {t:"sofa",      x:600, y:380, w:230,h:100},
+        {t:"plant",     x:200, y:380, w:60, h:110},
+        {t:"box",       x:820, y:300, w:80, h:80},
+        {t:"cabinet",   x:850, y:80,  w:70, h:130},
+      ],
+      [
+        {t:"bed",       x:60,  y:360, w:180,h:120},
+        {t:"bookshelf", x:400, y:90,  w:200,h:90},
+        {t:"table",     x:620, y:360, w:170,h:110},
+        {t:"sofa",      x:300, y:360, w:200,h:100},
+        {t:"plant",     x:860, y:150,w:60, h:110},
+        {t:"box",       x:180, y:130,w:80, h:70},
+        {t:"cabinet",   x:760, y:90, w:70, h:130},
+        {t:"rug",       x:120, y:220,w:200,h:120},
+      ],
+      [
+        {t:"sofa",      x:80,  y:130, w:220,h:110},
+        {t:"bookshelf", x:420, y:120, w:90, h:280},
+        {t:"bed",       x:620, y:120, w:180,h:120},
+        {t:"table",     x:120, y:380, w:170,h:100},
+        {t:"plant",     x:380, y:380,w:60, h:110},
+        {t:"box",       x:830, y:400,w:80, h:70},
+        {t:"rug",       x:600, y:330,w:220,h:140},
+        {t:"cabinet",   x:870, y:200,w:60, h:120},
+      ],
+    ];
+    return layouts[(level-1) % layouts.length];
+  }
+
+  // 门/圈圈：类型 portalDoor（蓝色小门）、portalRing（蓝色圈圈）
+  function portalsForLevel(level, furn){
+    // 预定义隐蔽点：贴墙角、家具背后、家具下方、地毯边缘、盆栽旁
+    const spots = [
+      {x:20,   y:20,   type:"door"},
+      {x:900,  y:20,   type:"ring"},
+      {x:20,   y:500,  type:"ring"},
+      {x:900,  y:500,  type:"door"},
+      {x:180,  y:300,  type:"door"},
+      {x:760,  y:260,  type:"ring"},
+      {x:480,  y:470,  type:"door"},
+      {x:480,  y:60,   type:"ring"},
+    ];
+    // 每关门数量递增但不超过 6
+    const count = Math.min(4 + Math.floor((level-1)/1), spots.length);
+    const picked = spots.slice(0, count);
+    return picked.map((s,i)=>({
+      id:i, x:s.x, y:s.y, type:s.type,
+      found:false, collected:false,
+      wobble: Math.random()*Math.PI*2,
+    }));
+  }
+
+  const state = {
+    level:1,
+    portals:[],
+    found:0,
+    total:0,
+    player:{x:W/2, y:H-90, r:18, speed:3.2, facing:1},
+    keys:{},
+    running:false,
+    time:0,
+  };
+
+  function loadLevel(level){
+    const furn = furnitureForLevel(level);
+    state.furniture = furn;
+    state.portals = portalsForLevel(level, furn);
+    state.total = state.portals.length;
+    state.found = 0;
+    state.player.x = W/2;
+    state.player.y = H-90;
+    hudLevel.textContent = level;
+    hudTotal.textContent = state.total;
+    hudFound.textContent = "0";
+  }
+
+  // ---------- 碰撞：家具矩形阻挡 ----------
+  function collides(x,y,r){
+    for(const f of state.furniture){
+      if(x+r>f.x && x-r<f.x+f.w && y+r>f.y && y-r<f.y+f.h) return true;
+    }
+    return false;
+  }
+
+  // ---------- 输入 ----------
+  window.addEventListener("keydown", e=>{
+    const k = e.key.toLowerCase();
+    if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) e.preventDefault();
+    state.keys[k] = true;
+  });
+  window.addEventListener("keyup", e=>{ state.keys[e.key.toLowerCase()] = false; });
+
+  document.querySelectorAll(".dpad button").forEach(btn=>{
+    const dir = btn.dataset.dir;
+    const map = {up:"arrowup", down:"arrowdown", left:"arrowleft", right:"arrowright"};
+    const on = e=>{ e.preventDefault(); state.keys[map[dir]] = true; };
+    const off = e=>{ e.preventDefault(); state.keys[map[dir]] = false; };
+    btn.addEventListener("touchstart", on, {passive:false});
+    btn.addEventListener("touchend", off);
+    btn.addEventListener("touchcancel", off);
+    btn.addEventListener("mousedown", on);
+    btn.addEventListener("mouseup", off);
+    btn.addEventListener("mouseleave", off);
+  });
+
+  // 点击/触摸画布：小人朝该点走（辅助）
+  let target = null;
+  function canvasPoint(e){
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.touches? e.touches[0].clientX : e.clientX);
+    const cy = (e.touches? e.touches[0].clientY : e.clientY);
+    return { x:(cx-rect.left)*W/rect.width, y:(cy-rect.top)*H/rect.height };
+  }
+  canvas.addEventListener("pointerdown", e=>{ target = canvasPoint(e); });
+  canvas.addEventListener("pointermove", e=>{ if(e.buttons) target = canvasPoint(e); });
+
+  // ---------- 更新 ----------
+  function update(dt){
+    if(!state.running) return;
+    const p = state.player;
+    let dx=0, dy=0;
+    const k = state.keys;
+    if(k["arrowup"]||k["w"]) dy-=1;
+    if(k["arrowdown"]||k["s"]) dy+=1;
+    if(k["arrowleft"]||k["a"]) dx-=1;
+    if(k["arrowright"]||k["d"]) dx+=1;
+
+    if(target && !dx && !dy){
+      const tx = target.x - p.x, ty = target.y - p.y;
+      const d = Math.hypot(tx,ty);
+      if(d>6){ dx = tx/d; dy = ty/d; } else { target = null; }
+    }
+
+    if(dx||dy){
+      const len = Math.hypot(dx,dy);
+      dx/=len; dy/=len;
+      const nx = p.x + dx*p.speed;
+      const ny = p.y + dy*p.speed;
+      if(!collides(nx,p.y,p.r)) p.x = nx;
+      if(!collides(p.x,ny,p.r)) p.y = ny;
+      p.x = Math.max(p.r, Math.min(W-p.r, p.x));
+      p.y = Math.max(p.r, Math.min(H-p.r, p.y));
+      if(dx!==0) p.facing = dx>0?1:-1;
+    }
+
+    // 检测靠近门
+    for(const po of state.portals){
+      if(po.collected) continue;
+      const d = Math.hypot(po.x-p.x, po.y-p.y);
+      if(d < p.r + 22){
+        collect(po);
+      }
+    }
+  }
+
+  function collect(po){
+    po.collected = true;
+    state.found++;
+    hudFound.textContent = state.found;
+    spawnFloat(po.x, po.y, po.type==="door"?"🚪 小门！":"🔵 圈圈！");
+    if(state.found === state.total){
+      state.running = false;
+      setTimeout(showWin, 600);
+    }
+  }
+
+  function spawnFloat(x,y,text){
+    const el = document.createElement("div");
+    el.className = "float";
+    el.textContent = text;
+    const rect = canvas.getBoundingClientRect();
+    el.style.left = (rect.left + x/W*rect.width - 30) + "px";
+    el.style.top  = (rect.top  + y/H*rect.height - 20) + "px";
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1000);
+  }
+
+  function showWin(){
+    const allDone = state.level >= 4;
+    winEmoji.textContent = allDone ? "🏆" : "✨";
+    winTitle.textContent = allDone ? "全部密室通关！" : `第 ${state.level} 间找完啦！`;
+    winDesc.textContent = allDone
+      ? "所有蓝色小门和圈圈都被你找到，时空通道全部打开！可以再玩一次挑战更隐蔽的位置。"
+      : `你找到了 ${state.total} 个时空入口，准备穿梭到下一间更隐蔽的密室。`;
+    document.getElementById("nextBtn").hidden = allDone;
+    winOverlay.hidden = false;
+  }
+
+  // ---------- 绘制 ----------
+  function drawRoom(){
+    // 地板
+    ctx.fillStyle = "#cdb88f";
+    ctx.fillRect(0,0,W,H);
+    // 地板木纹
+    ctx.strokeStyle = "rgba(120,90,50,.12)";
+    ctx.lineWidth = 2;
+    for(let y=0;y<H;y+=46){
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+    }
+    // 墙裙
+    ctx.fillStyle = "#8a6a4a";
+    ctx.fillRect(0,0,W,26);
+
+    // 地毯先画（在家具下面）
+    for(const f of state.furniture){
+      if(f.t==="rug") drawRug(f);
+    }
+    // 家具
+    for(const f of state.furniture){
+      if(f.t!=="rug") drawFurniture(f);
+    }
+  }
+
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function drawRug(f){
+    ctx.fillStyle = "#b98a6a";
+    roundRect(f.x,f.y,f.w,f.h,18);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=3;
+    roundRect(f.x+8,f.y+8,f.w-16,f.h-16,12);ctx.stroke();
+  }
+
+  function drawFurniture(f){
+    switch(f.t){
+      case "cabinet":{
+        ctx.fillStyle="#7a5230";roundRect(f.x,f.y,f.w,f.h,10);ctx.fill();
+        ctx.fillStyle="#5e3d20";
+        ctx.fillRect(f.x+8,f.y+10,f.w-16,f.h/2-14);
+        ctx.fillRect(f.x+8,f.y+f.h/2+4,f.w-16,f.h/2-14);
+        ctx.fillStyle="#f2c84b";
+        ctx.beginPath();ctx.arc(f.x+f.w/2,f.y+f.h/4,4,0,7);ctx.fill();
+        ctx.beginPath();ctx.arc(f.x+f.w/2,f.y+f.h*3/4,4,0,7);ctx.fill();
+        break;
+      }
+      case "sofa":{
+        ctx.fillStyle="#6e7f9e";roundRect(f.x,f.y+18,f.w,f.h-18,14);ctx.fill();
+        ctx.fillStyle="#566787";roundRect(f.x,f.y,f.w,34,14);ctx.fill();
+        ctx.fillStyle="#475673";
+        ctx.fillRect(f.x+10,f.y+30,26,f.h-34);
+        ctx.fillRect(f.x+f.w-36,f.y+30,26,f.h-34);
+        break;
+      }
+      case "table":{
+        ctx.fillStyle="#9c6b3a";roundRect(f.x,f.y,f.w,26,8);ctx.fill();
+        ctx.fillStyle="#6e4520";
+        ctx.fillRect(f.x+14,f.y+26,12,f.h-26);
+        ctx.fillRect(f.x+f.w-26,f.y+26,12,f.h-26);
+        break;
+      }
+      case "bed":{
+        ctx.fillStyle="#b85c4a";roundRect(f.x,f.y,f.w,f.h,12);ctx.fill();
+        ctx.fillStyle="#f4ece0";roundRect(f.x+10,f.y+8,f.w-20,f.h-16,10);ctx.fill();
+        ctx.fillStyle="#fff";roundRect(f.x+14,f.y+10,52,26,8);ctx.fill();
+        break;
+      }
+      case "bookshelf":{
+        ctx.fillStyle="#6b4426";roundRect(f.x,f.y,f.w,f.h,8);ctx.fill();
+        const cols = Math.max(2,Math.floor(f.w/26));
+        for(let i=0;i<cols;i++){
+          for(let j=0;j<4;j++){
+            ctx.fillStyle=["#c85232","#2f684b","#3aa8e8","#f2c84b"][(i+j)%4];
+            ctx.fillRect(f.x+8+i*(f.w-16)/cols, f.y+10+j*(f.h-20)/4, (f.w-16)/cols-6, (f.h-20)/4-8);
+          }
+        }
+        break;
+      }
+      case "plant":{
+        ctx.fillStyle="#8a5a3a";
+        ctx.beginPath();ctx.moveTo(f.x+10,f.y+f.h);ctx.lineTo(f.x+f.w-10,f.y+f.h);
+        ctx.lineTo(f.x+f.w-18,f.y+f.h-30);ctx.lineTo(f.x+18,f.y+f.h-30);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#3f8f5a";
+        ctx.beginPath();ctx.ellipse(f.x+f.w/2,f.y+24,18,28,0,0,7);ctx.fill();
+        ctx.beginPath();ctx.ellipse(f.x+f.w/2-14,f.y+40,12,20,-.5,0,7);ctx.fill();
+        ctx.beginPath();ctx.ellipse(f.x+f.w/2+14,f.y+40,12,20,.5,0,7);ctx.fill();
+        break;
+      }
+      case "box":{
+        ctx.fillStyle="#a9793f";roundRect(f.x,f.y,f.w,f.h,8);ctx.fill();
+        ctx.strokeStyle="#7c5527";ctx.lineWidth=3;
+        ctx.strokeRect(f.x+4,f.y+4,f.w-8,f.h-8);
+        ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+f.w,f.y+f.h);ctx.stroke();
+        break;
+      }
+    }
+  }
+
+  function drawPortals(time){
+    for(const po of state.portals){
+      if(po.collected) continue;
+      const pulse = 0.5 + 0.5*Math.sin(time/300 + po.wobble);
+      ctx.save();
+      ctx.translate(po.x, po.y);
+      if(po.type==="door"){
+        // 蓝色小门洞：又小又隐蔽
+        ctx.fillStyle="rgba(30,80,120,.9)";
+        roundRect(-11,-18,22,30,5);ctx.fill();
+        ctx.strokeStyle=`rgba(99,200,255,${.7+pulse*.3})`;
+        ctx.lineWidth=2.5;
+        roundRect(-11,-18,22,30,5);ctx.stroke();
+        ctx.fillStyle=`rgba(150,220,255,${.35+pulse*.3})`;
+        roundRect(-6,-13,12,20,3);ctx.fill();
+      }else{
+        // 蓝色圈圈
+        ctx.strokeStyle=`rgba(99,200,255,${.75+pulse*.25})`;
+        ctx.lineWidth=3.5;
+        ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.stroke();
+        ctx.fillStyle=`rgba(120,200,255,${.3+pulse*.3})`;
+        ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();
+        ctx.fillStyle="#e6f7ff";
+        ctx.beginPath();ctx.arc(0,0,3.5,0,7);ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPlayer(){
+    const p = state.player;
+    // 影子
+    ctx.fillStyle="rgba(0,0,0,.2)";
+    ctx.beginPath();ctx.ellipse(p.x,p.y+p.r-2,p.r*.8,p.r*.35,0,0,7);ctx.fill();
+    // 身体
+    ctx.fillStyle="#c85232";
+    roundRect(p.x-13,p.y-6,26,22,9);ctx.fill();
+    // 头
+    ctx.fillStyle="#f6d3a8";
+    ctx.beginPath();ctx.arc(p.x,p.y-14,12,0,7);ctx.fill();
+    // 眼睛（朝向）
+    ctx.fillStyle="#222";
+    ctx.beginPath();ctx.arc(p.x+5*p.facing,p.y-15,2.2,0,7);ctx.fill();
+    // 腿
+    ctx.strokeStyle="#333";ctx.lineWidth=4;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(p.x-6,p.y+16);ctx.lineTo(p.x-6,p.y+24);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(p.x+6,p.y+16);ctx.lineTo(p.x+6,p.y+24);ctx.stroke();
+  }
+
+  function draw(time){
+    drawRoom();
+    drawPortals(time);
+    drawPlayer();
+  }
+
+  let last = 0;
+  function loop(ts){
+    const dt = last? ts-last : 16;
+    last = ts;
+    update(dt);
+    draw(ts);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- 流程 ----------
+  document.getElementById("startBtn").addEventListener("click", ()=>{
+    startOverlay.hidden = true;
+    state.running = true;
+    loadLevel(1);
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", ()=>{
+    winOverlay.hidden = true;
+    state.level = Math.min(4, state.level+1);
+    loadLevel(state.level);
+    state.running = true;
+  });
+
+  document.getElementById("replayBtn").addEventListener("click", ()=>{
+    winOverlay.hidden = true;
+    state.level = 1;
+    loadLevel(1);
+    state.running = true;
+  });
+
+  document.getElementById("backBtn").addEventListener("click", ()=>{
+    location.href = "./index.html";
+  });
+
+  // 初始画面
+  loadLevel(1);
+  state.running = false;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

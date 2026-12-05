@@ -8,6 +8,7 @@
 - 分科目统计，以及最近 7 天每天各科做了多少题
 - 语音读题，自动识别优先，家长兜底
 - 小游戏页可进入《芽芽守护者》三科进阶塔防，游戏文件为 `garden-defense.html`
+- 另有《密室寻门》密室寻物小游戏，控制小人在房间里找隐蔽的蓝色时空小门和圈圈，文件为 `portal-hunt.html`
 - `garden-defense.html` 已加入 Service Worker 预缓存，首次打开网站后也可离线进入
 - 小游戏页另有《书山江湖》入口，是外部站点 `https://ai-cloud-d6g40gw6a8d67cb5e-1254310106.tcloudbaseapp.com`，需要联网，不参与离线缓存
 
