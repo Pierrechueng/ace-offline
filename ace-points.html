@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#FFF3EB" />
-<title>Ace 积分账本</title>
+<title>积分账本</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" />
 <style>
   :root{
@@ -142,6 +142,17 @@
   .chip.spend{background:#FFFBF2;border-color:#F2E0BE;}
   .chip.spend .p{color:#B87A0A;}
   .chip.spend:active{background:#FFF3DC;}
+  .chip.kid.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+  .chip.dashed{border-style:dashed;color:var(--muted);}
+
+  /* ---------- 小朋友列表 ---------- */
+  .kid-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed #EFEBE4;}
+  .kid-row:last-child{border-bottom:none;}
+  .kid-info{flex:1;min-width:0;}
+  .kid-info strong{display:block;font-size:14px;color:var(--ink);}
+  .kid-info span{font-size:11px;color:var(--muted);}
+  .kid-row .switch{min-height:34px;padding:7px 12px;font-size:12.5px;}
+  .kid-row .switch.on{background:var(--accent-soft);border-color:#FFC7A8;color:#C2440F;font-weight:700;}
 
   /* ---------- 流水 ---------- */
   .ledger{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
@@ -223,7 +234,7 @@
     appearance:none;-webkit-appearance:none;outline:none;transition:border-color .16s, background .16s;
   }
   input:focus,select:focus{border-color:#FFB694;background:#fff;}
-  .qrow{display:flex;gap:8px;}
+  .qrow{display:flex;gap:8px;align-items:center;}
   .qrow > *{flex:1;}
   .sheet-save{
     width:100%;appearance:none;border:none;background:var(--accent);color:#fff;font-family:inherit;
@@ -273,10 +284,10 @@
 <header id="hdr">
   <div class="wrap hrow">
     <div class="brand">
-      <div class="logo">A</div>
+      <div class="logo" id="logoInit">A</div>
       <div>
-        <h1>Ace 积分账本</h1>
-        <div class="sub">写作业 · 运动 · 阅读，一点一点攒起来</div>
+        <h1 id="brandTitle">积分账本</h1>
+        <div class="sub" id="brandSub">写作业 · 运动 · 阅读，一点一点攒起来</div>
       </div>
     </div>
     <div class="range" id="rangeTag">—</div>
@@ -285,9 +296,14 @@
 
 <div class="wrap">
 
+  <!-- ===== 视图：小朋友切换 ===== -->
+  <section style="margin-top:14px;">
+    <div class="chips" id="profileChips"></div>
+  </section>
+
   <!-- ===== 视图：主数字 ===== -->
   <div class="hero">
-    <div class="hero-label">本周可用积分</div>
+    <div class="hero-label" id="heroLabel">本周可用积分</div>
     <div class="hero-num" id="bal">0<small>分</small></div>
     <div class="hero-caption" id="balCap">约可兑换 0 分钟屏幕时间</div>
 
@@ -402,7 +418,7 @@
   </section>
 
   <footer>
-    Ace 积分账本 · 数据保存在本机浏览器<br/>
+    积分账本 · 每个小朋友各记各的分，数据保存在本机浏览器<br/>
     手机上改动只存在这台设备；在豆包对话里记录的，由助手更新后重新发布本页
   </footer>
 </div>
@@ -456,11 +472,26 @@
   <button class="sheet-save sec" id="closeSpend">取消</button>
 </div>
 
+<!-- ===== 弹层：小朋友管理 ===== -->
+<div class="sheet" id="sheetKids">
+  <div class="grab"></div>
+  <h3>小朋友</h3>
+  <div id="kidList"></div>
+  <div class="field" style="margin-top:14px;">
+    <label>新小朋友名字</label>
+    <div class="qrow">
+      <input type="text" id="fKidName" placeholder="例如：妹妹" maxlength="12" />
+      <button class="mini" id="addKid">创建</button>
+    </div>
+  </div>
+  <button class="sheet-save sec" id="closeKids">关闭</button>
+</div>
+
 <!-- ===== 弹层：备份 ===== -->
 <div class="sheet" id="sheetBackup">
   <div class="grab"></div>
   <h3>备份与恢复</h3>
-  <div class="note">复制下面这串同步码，在另一台设备的同一页面粘贴并恢复，就能看到一模一样的账本。</div>
+  <div class="note">复制下面这串同步码，在另一台设备的同一页面粘贴并恢复，就能看到一模一样的账本（包含所有小朋友）。</div>
   <textarea class="copy-area" id="codeArea" readonly></textarea>
   <div class="mini-btns">
     <button class="mini" id="copyCode">复制同步码</button>
@@ -474,7 +505,8 @@
 
 <script>
 /* ================= 配置 ================= */
-var STORE_KEY = 'ace_points_v2';
+var STORE_KEY = 'ace_points_v3';
+var OLD_KEY = 'ace_points_v2';
 
 var PLUS = [
   {label:'家务（拿碗筷/收拾/拖地）', pts:1},
@@ -504,23 +536,25 @@ var MINUS = [
   {label:'叫停不听指令', pts:5}
 ];
 
-/* ================= 默认账本 =================
-   当前口径：本周 = 2026-11-30（周一）起，周一至周三每天 10 分，共 30 分
-   储蓄池 13 分（上周结余 10 + 结转 3）
-*/
-var DEFAULT_STATE = {
-  weekStart: '2026-11-30',
-  pool: 13,
-  useFor: '电视',
-  entries: [
-    {id:'s1', date:'2026-11-30', delta:10, label:'周一日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'},
-    {id:'s2', date:'2026-12-01', delta:10, label:'周二日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'},
-    {id:'s3', date:'2026-12-02', delta:10, label:'周三日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'}
-  ],
-  archive: [
-    {weekEnd:'2026-11-29', note:'上一周最高 50 分，经游戏与电视兑换及扣分后结余 3 分；10 分本金 + 3 分结转 = 储蓄池 13 分。'}
-  ]
-};
+/* ================= 默认账本 ================= */
+function defaultState(){
+  return {
+    activeId: 'ace',
+    profiles: [
+      {
+        id:'ace', name:'Ace', weekStart:'2026-11-30', pool:13, useFor:'电视',
+        entries:[
+          {id:'s1', date:'2026-11-30', delta:10, label:'周一日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'},
+          {id:'s2', date:'2026-12-01', delta:10, label:'周二日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'},
+          {id:'s3', date:'2026-12-02', delta:10, label:'周三日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'}
+        ],
+        archive:[
+          {weekEnd:'2026-11-29', note:'上一周最高 50 分，经游戏与电视兑换及扣分后结余 3 分；10 分本金 + 3 分结转 = 储蓄池 13 分。'}
+        ]
+      }
+    ]
+  };
+}
 
 /* ================= 状态 ================= */
 var state = load();
@@ -531,13 +565,38 @@ function load(){
     var raw = localStorage.getItem(STORE_KEY);
     if(raw){
       var p = JSON.parse(raw);
-      if(p && Array.isArray(p.entries)) return p;
+      if(p && Array.isArray(p.profiles) && p.profiles.length) return p;
+    }
+    var old = localStorage.getItem(OLD_KEY);
+    if(old){
+      var o = JSON.parse(old);
+      if(o && Array.isArray(o.entries)){
+        return {
+          activeId:'ace',
+          profiles:[{
+            id:'ace', name:'Ace',
+            weekStart:o.weekStart, pool:o.pool, useFor:o.useFor,
+            entries:o.entries, archive:o.archive || []
+          }]
+        };
+      }
     }
   }catch(e){}
-  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  return defaultState();
 }
 function save(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function cur(){
+  var p = state.profiles.find(function(x){ return x.id === state.activeId; });
+  if(!p){ p = state.profiles[0]; state.activeId = p.id; }
+  return p;
+}
+function makeProfile(name){
+  return {
+    id: uid(), name: name, weekStart: todayISO(), pool: 0,
+    useFor: '电视', entries: [], archive: []
+  };
 }
 
 /* ================= 工具 ================= */
@@ -561,13 +620,13 @@ function esc(s){
 function uid(){ return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 
 function balance(){
-  return state.entries.reduce(function(a,e){ return a + Number(e.delta); }, 0);
+  return cur().entries.reduce(function(a,e){ return a + Number(e.delta); }, 0);
 }
 function sumPos(){
-  return state.entries.filter(function(e){return e.delta>0;}).reduce(function(a,e){return a+Number(e.delta);},0);
+  return cur().entries.filter(function(e){return e.delta>0;}).reduce(function(a,e){return a+Number(e.delta);},0);
 }
 function sumNeg(){
-  return state.entries.filter(function(e){return e.delta<0;}).reduce(function(a,e){return a-Number(e.delta);},0);
+  return cur().entries.filter(function(e){return e.delta<0;}).reduce(function(a,e){return a-Number(e.delta);},0);
 }
 
 var WEEK_CN = ['周日','周一','周二','周三','周四','周五','周六'];
@@ -584,30 +643,44 @@ function dayLabel(iso){
 
 /* ================= 渲染 ================= */
 function render(){
+  var p = cur();
   var bal = balance();
+  document.getElementById('heroLabel').textContent = p.name + ' 的本周可用积分';
+  document.getElementById('brandTitle').textContent = p.name + ' 积分账本';
+  document.getElementById('logoInit').textContent = esc((p.name || 'A').trim().charAt(0).toUpperCase());
   document.getElementById('bal').innerHTML = fmt(bal) + '<small>分</small>';
   document.getElementById('balCap').textContent = bal > 0
     ? '约可兑换 ' + Math.round(bal*5) + ' 分钟屏幕时间'
     : (bal === 0 ? '已用光，继续攒分吧' : '已超额，先攒分补回来');
   document.getElementById('earned').textContent = '+' + fmt(sumPos());
   document.getElementById('spent').textContent = sumNeg() > 0 ? '−' + fmt(sumNeg()) : '0';
-  document.getElementById('pool').textContent = fmt(state.pool);
-  document.getElementById('cnt').textContent = state.entries.length + ' 条';
-  document.getElementById('rangeTag').textContent = weekRange(state.weekStart);
+  document.getElementById('pool').textContent = fmt(p.pool);
+  document.getElementById('cnt').textContent = p.entries.length + ' 条';
+  document.getElementById('rangeTag').textContent = weekRange(p.weekStart);
 
+  renderProfileBar();
   renderLedger();
   renderArchive();
   renderUse();
 }
 
+function renderProfileBar(){
+  var box = document.getElementById('profileChips');
+  box.innerHTML = state.profiles.map(function(p){
+    var on = p.id === state.activeId ? ' on' : '';
+    return '<button class="chip kid' + on + '" data-pid="' + p.id + '">' + esc(p.name) + '</button>';
+  }).join('') + '<button class="chip dashed" id="openKids">＋ 管理</button>';
+}
+
 function renderLedger(){
   var box = document.getElementById('ledger');
-  if(!state.entries.length){
+  var entries = cur().entries;
+  if(!entries.length){
     box.innerHTML = '<div class="empty">这一周还没有记录，点上面的按钮开始记吧。</div>';
     return;
   }
   var groups = {};
-  state.entries.forEach(function(e){
+  entries.forEach(function(e){
     if(!groups[e.date]) groups[e.date] = [];
     groups[e.date].push(e);
   });
@@ -638,16 +711,82 @@ function renderLedger(){
 
 function renderArchive(){
   var box = document.getElementById('archList');
-  if(!state.archive || !state.archive.length){
+  var archive = cur().archive || [];
+  if(!archive.length){
     box.innerHTML = '暂无已结算周期。';
     return;
   }
-  box.innerHTML = state.archive.map(function(a, i){
-    var last = (i === state.archive.length - 1);
+  box.innerHTML = archive.map(function(a, i){
+    var last = (i === archive.length - 1);
     return '<div style="padding:8px 0;' + (last ? '' : 'border-bottom:1px dashed #EFEBE4;') + '">'
       + '<b>截至 ' + esc(a.weekEnd) + '</b>　' + esc(a.note) + '</div>';
   }).join('');
 }
+
+/* ================= 小朋友管理 ================= */
+function renderKidList(){
+  var box = document.getElementById('kidList');
+  box.innerHTML = state.profiles.map(function(p){
+    var bal = p.entries.reduce(function(a,e){ return a + Number(e.delta); }, 0);
+    var on = p.id === state.activeId;
+    return '<div class="kid-row">'
+      +   '<div class="kid-info"><strong>' + esc(p.name) + '</strong>'
+      +   '<span>本周 ' + fmt(bal) + ' 分 · 储蓄池 ' + fmt(p.pool) + '</span></div>'
+      +   '<button class="chip switch' + (on ? ' on' : '') + '" data-pid="' + p.id + '">' + (on ? '当前' : '切换') + '</button>'
+      +   '<button class="del" data-del-kid="' + p.id + '" aria-label="删除">' + (state.profiles.length > 1 ? '×' : '') + '</button>'
+      + '</div>';
+  }).join('');
+}
+
+function switchProfile(id){
+  state.activeId = id;
+  save(); render();
+}
+
+function addKid(){
+  var name = document.getElementById('fKidName').value.trim();
+  if(!name){ showToast('请填写名字', null); return; }
+  if(state.profiles.some(function(p){ return p.name === name; })){
+    showToast('这个名字已经有了', null); return;
+  }
+  var p = makeProfile(name);
+  state.profiles.push(p);
+  state.activeId = p.id;
+  document.getElementById('fKidName').value = '';
+  save(); render(); renderKidList();
+  closeSheets();
+  showToast('已创建 ' + name, null);
+}
+
+function deleteKid(id){
+  if(state.profiles.length <= 1){
+    showToast('至少要保留一个小朋友', null); return;
+  }
+  var p = state.profiles.find(function(x){ return x.id === id; });
+  var res = window.confirm('删除 ' + (p ? p.name : '这个') + '？他的全部积分和流水都会一起删掉，不能恢复。');
+  if(!res) return;
+  state.profiles = state.profiles.filter(function(x){ return x.id !== id; });
+  if(state.activeId === id) state.activeId = state.profiles[0].id;
+  save(); render(); renderKidList();
+  showToast('已删除', null);
+}
+
+document.getElementById('kidList').addEventListener('click', function(ev){
+  var sw = ev.target.closest('[data-pid]');
+  if(sw){ switchProfile(sw.getAttribute('data-pid')); renderKidList(); return; }
+  var dl = ev.target.closest('[data-del-kid]');
+  if(dl) deleteKid(dl.getAttribute('data-del-kid'));
+});
+
+document.getElementById('profileChips').addEventListener('click', function(ev){
+  var op = ev.target.closest('#openKids');
+  if(op){ renderKidList(); openSheet('sheetKids'); return; }
+  var pid = ev.target.closest('[data-pid]');
+  if(pid) switchProfile(pid.getAttribute('data-pid'));
+});
+document.getElementById('addKid').addEventListener('click', addKid);
+document.getElementById('fKidName').addEventListener('keydown', function(e){ if(e.key === 'Enter') addKid(); });
+document.getElementById('closeKids').addEventListener('click', closeSheets);
 
 /* ================= 快捷 chips ================= */
 function buildChips(){
@@ -701,7 +840,7 @@ function buildSpendChips(){
     if(!b) return;
     var d = DURATIONS[Number(b.getAttribute('data-d'))];
     var cost = d.min / 5 * (d.x || 1);
-    var label = '兑换 ' + durText(d.min) + ' · ' + state.useFor + (d.x ? '（超时双倍）' : '');
+    var label = '兑换 ' + durText(d.min) + ' · ' + cur().useFor + (d.x ? '（超时双倍）' : '');
     addEntry(label, -cost, d.x ? '超时使用，双倍扣除' : '1 分 = 5 分钟');
   });
 }
@@ -710,27 +849,28 @@ function bindUseChips(){
   document.getElementById('useChips').addEventListener('click', function(ev){
     var b = ev.target.closest('.chip');
     if(!b) return;
-    state.useFor = b.getAttribute('data-use');
+    cur().useFor = b.getAttribute('data-use');
     save(); renderUse();
-    showToast('已切换到 ' + state.useFor, null);
+    showToast('已切换到 ' + cur().useFor, null);
   });
 }
 
 function renderUse(){
-  if(!state.useFor) state.useFor = '电视';
+  var p = cur();
+  if(!p.useFor) p.useFor = '电视';
   [].forEach.call(document.getElementById('useChips').children, function(c){
-    c.classList.toggle('on', c.getAttribute('data-use') === state.useFor);
+    c.classList.toggle('on', c.getAttribute('data-use') === p.useFor);
   });
   var bal = balance();
   document.getElementById('spendNote').innerHTML = bal > 0
-    ? '当前 <b>' + fmt(bal) + '</b> 分，最多可兑换 <b>' + Math.round(bal*5) + '</b> 分钟' + state.useFor + '。'
+    ? '当前 <b>' + fmt(bal) + '</b> 分，最多可兑换 <b>' + Math.round(bal*5) + '</b> 分钟' + p.useFor + '。'
     : '当前 <b>' + fmt(bal) + '</b> 分，已经用光，先攒分再来兑换。';
 }
 
 /* ================= 增删 ================= */
 function addEntry(label, delta, note, date){
   var entry = {id:uid(), date: date || todayISO(), delta: delta, label: label, note: note || ''};
-  state.entries.unshift(entry);
+  cur().entries.unshift(entry);
   save(); render();
   showToast(label + '　' + signed(delta) + ' 分', entry.id);
   if(navigator.vibrate) navigator.vibrate(12);
@@ -748,7 +888,8 @@ function showToast(txt, undoId){
 
 document.getElementById('undoBtn').addEventListener('click', function(){
   if(!pendingUndo) return;
-  state.entries = state.entries.filter(function(e){ return e.id !== pendingUndo; });
+  var p = cur();
+  p.entries = p.entries.filter(function(e){ return e.id !== pendingUndo; });
   pendingUndo = null;
   save(); render();
   document.getElementById('toast').classList.remove('on');
@@ -757,15 +898,15 @@ document.getElementById('undoBtn').addEventListener('click', function(){
 document.getElementById('ledger').addEventListener('click', function(ev){
   var b = ev.target.closest('[data-del]');
   if(!b) return;
-  var id = b.getAttribute('data-del');
-  state.entries = state.entries.filter(function(e){ return e.id !== id; });
+  var p = cur();
+  p.entries = p.entries.filter(function(e){ return e.id !== b.getAttribute('data-del'); });
   save(); render();
   showToast('已删除一条记录', null);
 });
 
 /* ================= 弹层控制 ================= */
 var mask = document.getElementById('mask');
-var sheets = ['sheetAdd','sheetSpend','sheetBackup'];
+var sheets = ['sheetAdd','sheetSpend','sheetKids','sheetBackup'];
 function openSheet(id){
   closeSheets();
   document.getElementById(id).classList.add('on');
@@ -809,7 +950,7 @@ document.getElementById('closeAdd').addEventListener('click', closeSheets);
 /* 兑换 */
 function openSpend(){
   document.getElementById('fMinutes').value = '';
-  document.getElementById('fUse').value = state.useFor || '电视';
+  document.getElementById('fUse').value = cur().useFor || '电视';
   updateSpendTip();
   openSheet('sheetSpend');
 }
@@ -825,26 +966,27 @@ document.getElementById('saveSpend').addEventListener('click', function(){
   var m = parseFloat(document.getElementById('fMinutes').value || '0');
   var use = document.getElementById('fUse').value;
   if(!m){ showToast('请填写分钟数', null); return; }
-  state.useFor = use;
+  cur().useFor = use;
   closeSheets();
   addEntry('兑换 ' + m + ' 分钟 · ' + use, -(m/5), '1 分 = 5 分钟');
 });
 
 /* 周结算 */
 function settle(){
+  var p = cur();
   var bal = balance();
-  var res = window.confirm('确认结算本周？\n本周结余 ' + fmt(bal) + ' 分将转入储蓄池，流水归档并开始新的一周。');
+  var res = window.confirm('确认结算 ' + p.name + ' 本周？\n结余 ' + fmt(bal) + ' 分将转入储蓄池，流水归档并开始新的一周。');
   if(!res) return;
   var pos = sumPos(), neg = sumNeg();
-  state.archive.unshift({
-    weekEnd: weekEndISO(state.weekStart),
+  p.archive.unshift({
+    weekEnd: weekEndISO(p.weekStart),
     note: '本周赚 ' + fmt(pos) + ' 分，扣/花 ' + fmt(neg) + ' 分，结余 ' + fmt(bal) + ' 分转入储蓄池。'
   });
-  if(bal > 0) state.pool += bal;
-  state.entries = [];
-  state.weekStart = nextWeekStart(state.weekStart);
+  if(bal > 0) p.pool += bal;
+  p.entries = [];
+  p.weekStart = nextWeekStart(p.weekStart);
   save(); render();
-  showToast('已结算，新一周从 ' + state.weekStart + ' 开始', null);
+  showToast('已结算，新一周从 ' + p.weekStart + ' 开始', null);
 }
 function weekEndISO(start){
   var d = new Date(start + 'T00:00:00');
@@ -873,7 +1015,7 @@ document.getElementById('restoreCode').addEventListener('click', function(){
   if(!raw) return;
   try{
     var obj = JSON.parse(decodeURIComponent(escape(atob(raw.trim()))));
-    if(!obj || !Array.isArray(obj.entries)) throw new Error('bad');
+    if(!obj || !Array.isArray(obj.profiles) || !obj.profiles.length) throw new Error('bad');
     state = obj; save(); render();
     showToast('已恢复账本', null);
   }catch(e){ showToast('同步码无效，请检查后重试', null); }
@@ -917,10 +1059,10 @@ function renderRules(){
   document.getElementById('r3').innerHTML =
     '<div class="rv"><span>1 分可兑换屏幕时间</span><span class="pt p">5 分钟</span></div>'
   + '<div class="rv"><span>电视 / 游戏 / iPad</span><span class="pt p">共用同一额度</span></div>'
-    + '<div class="rv"><span>攒满 50 分额外加时</span><span class="pt p">+1 小时</span></div>'
-    + '<div class="rv"><span>兑换时段</span><span class="pt p">周一至五攒，周末兑</span></div>'
-    + '<div class="rv"><span>每周结余</span><span class="pt p">可转储蓄池</span></div>'
-    + '<div class="note">周结算会把本周结余自动存入储蓄池，然后开启新一周；储蓄池的分数不会因为周结算清零。</div>';
+  + '<div class="rv"><span>攒满 50 分额外加时</span><span class="pt p">+1 小时</span></div>'
+  + '<div class="rv"><span>兑换时段</span><span class="pt p">周一至五攒，周末兑</span></div>'
+  + '<div class="rv"><span>每周结余</span><span class="pt p">可转储蓄池</span></div>'
+  + '<div class="note">周结算会把本周结余自动存入储蓄池，然后开启新一周；储蓄池的分数不会因为周结算清零。</div>';
 }
 
 /* 顶部滚动态 */
