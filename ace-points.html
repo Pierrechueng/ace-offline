@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#FFF3EB" />
+<title>Ace 积分账本</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" />
+<style>
+  :root{
+    --bg:#F7F5F1;
+    --card:#FFFFFF;
+    --ink:#1C1F26;
+    --ink-2:#3A4152;
+    --muted:#838B9C;
+    --line:#EAE6DF;
+    --accent:#FF6B35;
+    --accent-soft:#FFF0E8;
+    --teal:#0EA5A4;
+    --teal-soft:#E8F7F6;
+    --danger:#E5484D;
+    --danger-soft:#FDECEC;
+    --gold:#F5A524;
+    --shadow:0 2px 6px rgba(28,31,38,.05), 0 12px 28px rgba(28,31,38,.06);
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(80px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px;}
+
+  /* ---------- 顶部 ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(247,245,241,.86);
+    backdrop-filter:saturate(160%) blur(12px);
+    -webkit-backdrop-filter:saturate(160%) blur(12px);
+    border-bottom:1px solid transparent;
+    transition:border-color .2s;
+  }
+  header.scrolled{border-bottom-color:var(--line);}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;}
+  .logo{
+    width:34px;height:34px;border-radius:11px;flex:none;
+    background:linear-gradient(135deg,#FF8B4D,#FF5E2B);
+    color:#fff;font-weight:900;font-size:15px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(255,107,53,.32);
+  }
+  .brand h1{font-size:16px;font-weight:700;margin:0;letter-spacing:.2px;white-space:nowrap;}
+  .brand .sub{font-size:11px;color:var(--muted);white-space:nowrap;}
+  .range{
+    font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--line);
+    padding:5px 10px;border-radius:999px;white-space:nowrap;flex:none;
+  }
+
+  /* ---------- 主数字卡 ---------- */
+  .hero{
+    margin-top:14px;
+    background:var(--card);
+    border-radius:24px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    padding:20px 18px 16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-46px;top:-56px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,107,53,.16),rgba(255,107,53,0) 70%);
+    pointer-events:none;
+  }
+  .hero-label{font-size:12px;color:var(--muted);letter-spacing:.6px;font-weight:500;}
+  .hero-num{
+    font-size:52px;line-height:1.05;font-weight:900;letter-spacing:-1.5px;
+    color:var(--accent);margin:6px 0 2px;
+    font-variant-numeric:tabular-nums;
+  }
+  .hero-num small{font-size:16px;font-weight:700;color:var(--muted);margin-left:4px;letter-spacing:0;}
+  .hero-caption{font-size:12px;color:var(--muted);}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+  .stat{
+    background:#FBFAF8;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0;
+  }
+  .stat .k{font-size:11px;color:var(--muted);display:block;}
+  .stat .v{font-size:19px;font-weight:800;display:block;margin-top:2px;font-variant-numeric:tabular-nums;}
+  .v.pos{color:var(--teal);}
+  .v.neg{color:var(--danger);}
+  .stat.pool{background:linear-gradient(135deg,#FFF8E9,#FFFFFF);border-color:#F4E4BE;}
+
+  /* ---------- 操作按钮 ---------- */
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;}
+  .btn{
+    appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:14px;padding:11px 6px;font-size:13px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+    transition:transform .12s, box-shadow .18s, border-color .18s;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn .ico{font-size:16px;line-height:1;}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(255,107,53,.28);}
+  .btn.ghost-d{color:var(--danger);border-color:#F6D7D8;background:var(--danger-soft);}
+
+  /* ---------- 区块 ---------- */
+  section{margin-top:22px;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;padding:0 2px;}
+  .sec-head h2{font-size:15px;font-weight:700;margin:0;letter-spacing:.2px;}
+  .sec-head .hint{font-size:11px;color:var(--muted);}
+
+  /* ---------- 快捷 chips ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:14px;box-shadow:var(--shadow);
+  }
+  .chip-group + .chip-group{margin-top:12px;}
+  .chip-title{font-size:11px;color:var(--muted);letter-spacing:.4px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .chip-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal);display:inline-block;}
+  .chip-title.minus::before{background:var(--danger);}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{
+    appearance:none;font-family:inherit;cursor:pointer;
+    border:1px solid var(--line);background:#FBFAF8;border-radius:999px;
+    padding:8px 12px;font-size:13px;font-weight:500;color:var(--ink-2);
+    display:inline-flex;align-items:center;gap:6px;min-height:38px;
+    transition:transform .1s, background .15s, border-color .15s;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip .p{font-weight:800;font-size:12px;color:var(--teal);font-variant-numeric:tabular-nums;}
+  .chip.minus .p{color:var(--danger);}
+  .chip.minus{background:#FEF7F7;}
+  .chip.use.on{background:var(--accent-soft);border-color:#FFC7A8;color:#C2440F;font-weight:700;}
+  .chip.spend{background:#FFFBF2;border-color:#F2E0BE;}
+  .chip.spend .p{color:#B87A0A;}
+  .chip.spend:active{background:#FFF3DC;}
+
+  /* ---------- 流水 ---------- */
+  .ledger{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+  .day{padding:12px 14px 4px;}
+  .day + .day{border-top:1px solid var(--line);}
+  .day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+  .day-date{font-size:12px;font-weight:700;color:var(--ink-2);}
+  .day-sum{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:999px;background:#F4F2EE;}
+  .day-sum.pos{background:var(--teal-soft);color:#0B7F7E;}
+  .day-sum.neg{background:var(--danger-soft);color:var(--danger);}
+  .row{
+    display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed #F2EFE9;
+  }
+  .row:last-child{border-bottom:none;}
+  .row .txt{flex:1;min-width:0;}
+  .row .txt .lab{font-size:13.5px;color:var(--ink);word-break:break-word;}
+  .row .txt .meta{font-size:11px;color:var(--muted);margin-top:1px;}
+  .delta{
+    font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;flex:none;
+    padding-top:1px;white-space:nowrap;
+  }
+  .delta.pos{color:var(--teal);}
+  .delta.neg{color:var(--danger);}
+  .del{
+    appearance:none;border:none;background:transparent;color:#C9CCD4;font-size:16px;
+    cursor:pointer;padding:0 2px 0 6px;line-height:1;flex:none;
+  }
+  .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;}
+
+  /* ---------- 规则 ---------- */
+  .rules{display:grid;gap:10px;}
+  .rule-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+  .rule-toggle{
+    width:100%;appearance:none;border:none;background:transparent;font-family:inherit;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink);
+  }
+  .rule-toggle .arw{font-size:12px;color:var(--muted);transition:transform .25s;}
+  .rule-toggle.open .arw{transform:rotate(180deg);}
+  .rule-body{padding:0 14px;max-height:0;overflow:hidden;transition:max-height .3s ease, padding .3s ease;}
+  .rule-body.open{max-height:1400px;padding:0 14px 14px;}
+  .rv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #F2EFE9;font-size:13px;}
+  .rv:last-child{border-bottom:none;}
+  .rv span:first-child{color:var(--ink-2);min-width:0;}
+  .rv .pt{font-weight:800;flex:none;font-variant-numeric:tabular-nums;}
+  .rv .pt.p{color:var(--teal);}
+  .rv .pt.n{color:var(--danger);}
+  .note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px;}
+
+  /* ---------- 弹层 ---------- */
+  .sheet-mask{
+    position:fixed;inset:0;background:rgba(20,22,28,.42);z-index:40;
+    opacity:0;pointer-events:none;transition:opacity .22s;
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  }
+  .sheet-mask.on{opacity:1;pointer-events:auto;}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:41;
+    background:#fff;border-radius:22px 22px 0 0;
+    padding:8px 16px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(102%);transition:transform .28s cubic-bezier(.32,.72,.28,1);
+    max-height:88vh;overflow-y:auto;
+  }
+  .sheet.on{transform:translateY(0);}
+  .sheet .grab{width:38px;height:4px;border-radius:99px;background:#E3E0DA;margin:6px auto 14px;}
+  .sheet h3{font-size:16px;font-weight:700;margin:0 0 14px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.3px;}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .seg button{
+    appearance:none;font-family:inherit;border:1px solid var(--line);background:#FBFAF8;
+    border-radius:12px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink-2);
+  }
+  .seg button.on[data-kind="award"]{background:var(--teal-soft);border-color:#9FDCDA;color:#0B7F7E;}
+  .seg button.on[data-kind="spend"]{background:var(--danger-soft);border-color:#F6C9CA;color:var(--danger);}
+  input[type=text],input[type=number],input[type=date],select{
+    width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+    border:1px solid var(--line);background:#FBFAF8;border-radius:12px;padding:11px 12px;
+    appearance:none;-webkit-appearance:none;outline:none;transition:border-color .16s, background .16s;
+  }
+  input:focus,select:focus{border-color:#FFB694;background:#fff;}
+  .qrow{display:flex;gap:8px;}
+  .qrow > *{flex:1;}
+  .sheet-save{
+    width:100%;appearance:none;border:none;background:var(--accent);color:#fff;font-family:inherit;
+    font-size:16px;font-weight:700;border-radius:14px;padding:14px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(255,107,53,.28);margin-top:4px;
+  }
+  .sheet-save.sec{background:#F4F2EE;color:var(--ink-2);box-shadow:none;margin-top:10px;}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,140%);
+    background:rgba(28,31,38,.94);color:#fff;font-size:13.5px;font-weight:500;
+    padding:11px 16px;border-radius:14px;z-index:50;
+    display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);
+    transition:transform .26s cubic-bezier(.32,.72,.28,1);box-shadow:0 10px 30px rgba(0,0,0,.22);
+  }
+  .toast.on{transform:translate(-50%,0);}
+  .toast .undo{
+    appearance:none;border:none;background:rgba(255,255,255,.16);color:#fff;font-family:inherit;
+    font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;flex:none;
+  }
+
+  /* ---------- 复盘归档 ---------- */
+  .arch{font-size:12.5px;color:var(--muted);line-height:1.8;}
+  .arch b{color:var(--ink-2);font-weight:700;}
+  .copy-area{
+    width:100%;height:96px;font-size:11px;font-family:ui-monospace,Menlo,monospace;
+    border:1px solid var(--line);border-radius:12px;padding:10px;background:#FBFAF8;
+    color:var(--ink-2);resize:none;margin-top:8px;
+  }
+  .mini-btns{display:flex;gap:8px;margin-top:8px;}
+  .mini{
+    flex:1;appearance:none;font-family:inherit;border:1px solid var(--line);background:#FBFAF8;
+    border-radius:11px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-2);
+  }
+  footer{padding:26px 4px 10px;text-align:center;font-size:11px;color:#ADABA5;line-height:1.8;}
+
+  @media (max-width:360px){
+    .hero-num{font-size:44px;}
+    .actions{grid-template-columns:repeat(4,1fr);}
+    .btn{font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap hrow">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>Ace 积分账本</h1>
+        <div class="sub">写作业 · 运动 · 阅读，一点一点攒起来</div>
+      </div>
+    </div>
+    <div class="range" id="rangeTag">—</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== 视图：主数字 ===== -->
+  <div class="hero">
+    <div class="hero-label">本周可用积分</div>
+    <div class="hero-num" id="bal">0<small>分</small></div>
+    <div class="hero-caption" id="balCap">约可兑换 0 分钟屏幕时间</div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <span class="k">本周已赚</span>
+        <span class="v pos" id="earned">+0</span>
+      </div>
+      <div class="stat">
+        <span class="k">本周已扣 / 已花</span>
+        <span class="v neg" id="spent">-0</span>
+      </div>
+      <div class="stat pool">
+        <span class="k">储蓄池</span>
+        <span class="v" id="pool" style="color:#B87A0A;">0</span>
+      </div>
+      <div class="stat">
+        <span class="k">本周记录条数</span>
+        <span class="v" id="cnt" style="color:var(--ink-2);">0</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" data-act="add"><span class="ico">＋</span>记一笔</button>
+      <button class="btn" data-act="spend"><span class="ico">⏱</span>兑换</button>
+      <button class="btn" data-act="settle"><span class="ico">↻</span>周结算</button>
+      <button class="btn" data-act="backup"><span class="ico">☁</span>备份</button>
+    </div>
+  </div>
+
+  <!-- ===== 视图：快捷记账 ===== -->
+  <section>
+    <div class="sec-head">
+      <h2>一点就记</h2>
+      <span class="hint">点一下直接入账，可撤销</span>
+    </div>
+    <div class="card">
+      <div class="chip-group">
+        <div class="chip-title">加分项</div>
+        <div class="chips" id="plusChips"></div>
+      </div>
+      <div class="chip-group">
+        <div class="chip-title minus">扣分项</div>
+        <div class="chips" id="minusChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：一键兑换 ===== -->
+  <section>
+    <div class="sec-head">
+      <h2>兑换屏幕时间</h2>
+      <span class="hint">1 分 = 5 分钟 · 点一下即扣</span>
+    </div>
+    <div class="card">
+      <div class="chip-group">
+        <div class="chip-title">用途</div>
+        <div class="chips" id="useChips">
+          <button class="chip use on" data-use="电视">📺 电视</button>
+          <button class="chip use" data-use="游戏">🎮 游戏</button>
+          <button class="chip use" data-use="iPad">📱 iPad</button>
+        </div>
+      </div>
+      <div class="chip-group">
+        <div class="chip-title minus">按时长一键扣除</div>
+        <div class="chips" id="spendChips"></div>
+      </div>
+      <div class="note" id="spendNote">当前 0 分，最多可兑换 0 分钟。</div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：流水 ===== -->
+  <section>
+    <div class="sec-head">
+      <h2>积分流水</h2>
+      <span class="hint" id="ledgerHint">按日期倒序</span>
+    </div>
+    <div class="ledger" id="ledger"></div>
+  </section>
+
+  <!-- ===== 视图：规则 ===== -->
+  <section>
+    <div class="sec-head">
+      <h2>规则速查</h2>
+      <span class="hint">1 分 = 5 分钟</span>
+    </div>
+    <div class="rules">
+      <div class="rule-card">
+        <button class="rule-toggle open" data-rule="r1"><span>加分项目</span><span class="arw">▾</span></button>
+        <div class="rule-body open" id="r1"></div>
+      </div>
+      <div class="rule-card">
+        <button class="rule-toggle" data-rule="r2"><span>扣分项目</span><span class="arw">▾</span></button>
+        <div class="rule-body" id="r2"></div>
+      </div>
+      <div class="rule-card">
+        <button class="rule-toggle" data-rule="r3"><span>兑换与结算</span><span class="arw">▾</span></button>
+        <div class="rule-body" id="r3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：历史归档 ===== -->
+  <section>
+    <div class="sec-head">
+      <h2>历史归档</h2>
+      <span class="hint">已结算周期</span>
+    </div>
+    <div class="card">
+      <div class="arch" id="archList">暂无已结算周期。</div>
+    </div>
+  </section>
+
+  <footer>
+    Ace 积分账本 · 数据保存在本机浏览器<br/>
+    手机上改动只存在这台设备；在豆包对话里记录的，由助手更新后重新发布本页
+  </footer>
+</div>
+
+<!-- ===== 弹层：记一笔 ===== -->
+<div class="sheet-mask" id="mask"></div>
+<div class="sheet" id="sheetAdd">
+  <div class="grab"></div>
+  <h3>记一笔</h3>
+  <div class="field">
+    <label>类型</label>
+    <div class="seg" id="kindSeg">
+      <button data-kind="award" class="on">加分</button>
+      <button data-kind="spend">扣分 / 花分</button>
+    </div>
+  </div>
+  <div class="field">
+    <label>项目</label>
+    <input type="text" id="fLabel" placeholder="例如：跳绳 1000 个" />
+  </div>
+  <div class="field">
+    <label>分值</label>
+    <input type="number" id="fPoints" inputmode="decimal" step="0.5" placeholder="1" />
+  </div>
+  <div class="field">
+    <label>日期</label>
+    <input type="date" id="fDate" />
+  </div>
+  <button class="sheet-save" id="saveAdd">确认记录</button>
+  <button class="sheet-save sec" id="closeAdd">取消</button>
+</div>
+
+<!-- ===== 弹层：兑换 ===== -->
+<div class="sheet" id="sheetSpend">
+  <div class="grab"></div>
+  <h3>兑换屏幕时间</h3>
+  <div class="field">
+    <label>兑换分钟数（1 分 = 5 分钟）</label>
+    <input type="number" id="fMinutes" inputmode="numeric" step="5" placeholder="30" />
+  </div>
+  <div class="field">
+    <label>用于</label>
+    <select id="fUse">
+      <option value="电视">看电视</option>
+      <option value="游戏">玩游戏</option>
+      <option value="iPad">iPad</option>
+    </select>
+  </div>
+  <div class="note" id="spendTip">将扣除 0 分，剩余 0 分。</div>
+  <button class="sheet-save" id="saveSpend">确认兑换</button>
+  <button class="sheet-save sec" id="closeSpend">取消</button>
+</div>
+
+<!-- ===== 弹层：备份 ===== -->
+<div class="sheet" id="sheetBackup">
+  <div class="grab"></div>
+  <h3>备份与恢复</h3>
+  <div class="note">复制下面这串同步码，在另一台设备的同一页面粘贴并恢复，就能看到一模一样的账本。</div>
+  <textarea class="copy-area" id="codeArea" readonly></textarea>
+  <div class="mini-btns">
+    <button class="mini" id="copyCode">复制同步码</button>
+    <button class="mini" id="restoreCode">粘贴恢复</button>
+  </div>
+  <button class="sheet-save sec" id="closeBackup">关闭</button>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"><span id="toastTxt"></span><button class="undo" id="undoBtn">撤销</button></div>
+
+<script>
+/* ================= 配置 ================= */
+var STORE_KEY = 'ace_points_v2';
+
+var PLUS = [
+  {label:'家务（拿碗筷/收拾/拖地）', pts:1},
+  {label:'完成作业', pts:2},
+  {label:'阅读 30 分钟', pts:3},
+  {label:'编程刷题 30 分钟', pts:3},
+  {label:'跳绳达标', pts:2},
+  {label:'跳绳超标', pts:3},
+  {label:'跳绳1000 + 开合跳200以上', pts:4},
+  {label:'安静专注 20-30 分钟', pts:3},
+  {label:'额外运动', pts:1},
+  {label:'主动有礼貌', pts:1},
+  {label:'老师小红花（10朵）', pts:5},
+  {label:'编程比赛获奖', pts:5}
+];
+
+var MINUS = [
+  {label:'说谎', pts:1},
+  {label:'作业不认真', pts:1},
+  {label:'不文明的话', pts:1},
+  {label:'多次呼唤不回应', pts:1},
+  {label:'没刷牙就吃早餐', pts:1},
+  {label:'大吵大闹', pts:1},
+  {label:'乱吐口水', pts:1},
+  {label:'动手捉弄人', pts:1},
+  {label:'擅自拿手机玩', pts:2},
+  {label:'叫停不听指令', pts:5}
+];
+
+/* ================= 默认账本 =================
+   当前口径：本周 = 2026-11-30（周一）起，周一至周三每天 10 分，共 30 分
+   储蓄池 13 分（上周结余 10 + 结转 3）
+*/
+var DEFAULT_STATE = {
+  weekStart: '2026-11-30',
+  pool: 13,
+  useFor: '电视',
+  entries: [
+    {id:'s1', date:'2026-11-30', delta:10, label:'周一日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'},
+    {id:'s2', date:'2026-12-01', delta:10, label:'周二日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'},
+    {id:'s3', date:'2026-12-02', delta:10, label:'周三日常：跳绳1000+开合跳1200（4）+ 作业（2）+ 编程刷题（3）+ 家务（1）'}
+  ],
+  archive: [
+    {weekEnd:'2026-11-29', note:'上一周最高 50 分，经游戏与电视兑换及扣分后结余 3 分；10 分本金 + 3 分结转 = 储蓄池 13 分。'}
+  ]
+};
+
+/* ================= 状态 ================= */
+var state = load();
+var pendingUndo = null;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      var p = JSON.parse(raw);
+      if(p && Array.isArray(p.entries)) return p;
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ================= 工具 ================= */
+function todayISO(){
+  var d = new Date();
+  var off = d.getTimezoneOffset();
+  var t = new Date(d.getTime() - off*60000);
+  return t.toISOString().slice(0,10);
+}
+function fmt(n){
+  var v = Math.round(n*10)/10;
+  return (v % 1 === 0) ? String(v) : v.toFixed(1);
+}
+function signed(n){
+  var v = Math.round(n*10)/10;
+  return (v >= 0 ? '+' : '−') + fmt(Math.abs(v));
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function uid(){ return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function balance(){
+  return state.entries.reduce(function(a,e){ return a + Number(e.delta); }, 0);
+}
+function sumPos(){
+  return state.entries.filter(function(e){return e.delta>0;}).reduce(function(a,e){return a+Number(e.delta);},0);
+}
+function sumNeg(){
+  return state.entries.filter(function(e){return e.delta<0;}).reduce(function(a,e){return a-Number(e.delta);},0);
+}
+
+var WEEK_CN = ['周日','周一','周二','周三','周四','周五','周六'];
+function weekRange(startISO){
+  var s = new Date(startISO + 'T00:00:00');
+  var e = new Date(s.getTime() + 6*86400000);
+  function m(d){ return (d.getMonth()+1) + '/' + d.getDate(); }
+  return m(s) + ' – ' + m(e);
+}
+function dayLabel(iso){
+  var d = new Date(iso + 'T00:00:00');
+  return (d.getMonth()+1) + '月' + d.getDate() + '日 ' + WEEK_CN[d.getDay()];
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  var bal = balance();
+  document.getElementById('bal').innerHTML = fmt(bal) + '<small>分</small>';
+  document.getElementById('balCap').textContent = bal > 0
+    ? '约可兑换 ' + Math.round(bal*5) + ' 分钟屏幕时间'
+    : (bal === 0 ? '已用光，继续攒分吧' : '已超额，先攒分补回来');
+  document.getElementById('earned').textContent = '+' + fmt(sumPos());
+  document.getElementById('spent').textContent = sumNeg() > 0 ? '−' + fmt(sumNeg()) : '0';
+  document.getElementById('pool').textContent = fmt(state.pool);
+  document.getElementById('cnt').textContent = state.entries.length + ' 条';
+  document.getElementById('rangeTag').textContent = weekRange(state.weekStart);
+
+  renderLedger();
+  renderArchive();
+  renderUse();
+}
+
+function renderLedger(){
+  var box = document.getElementById('ledger');
+  if(!state.entries.length){
+    box.innerHTML = '<div class="empty">这一周还没有记录，点上面的按钮开始记吧。</div>';
+    return;
+  }
+  var groups = {};
+  state.entries.forEach(function(e){
+    if(!groups[e.date]) groups[e.date] = [];
+    groups[e.date].push(e);
+  });
+  var dates = Object.keys(groups).sort(function(a,b){ return b.localeCompare(a); });
+
+  var html = '';
+  dates.forEach(function(dt){
+    var items = groups[dt];
+    var sum = items.reduce(function(a,e){return a+Number(e.delta);},0);
+    var cls = sum>0?'pos':(sum<0?'neg':'');
+    html += '<div class="day">';
+    html += '<div class="day-head"><span class="day-date">' + dayLabel(dt) + '</span>';
+    html += '<span class="day-sum ' + cls + '">' + (sum>0?'+':'') + fmt(sum) + ' 分</span></div>';
+    items.forEach(function(e){
+      var pos = Number(e.delta) > 0;
+      html += '<div class="row">'
+           +  '<div class="txt"><div class="lab">' + esc(e.label) + '</div>'
+           +  (e.note ? '<div class="meta">' + esc(e.note) + '</div>' : '')
+           +  '</div>'
+           +  '<span class="delta ' + (pos?'pos':'neg') + '">' + signed(e.delta) + '</span>'
+           +  '<button class="del" data-del="' + e.id + '">×</button>'
+           +  '</div>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
+
+function renderArchive(){
+  var box = document.getElementById('archList');
+  if(!state.archive || !state.archive.length){
+    box.innerHTML = '暂无已结算周期。';
+    return;
+  }
+  box.innerHTML = state.archive.map(function(a, i){
+    var last = (i === state.archive.length - 1);
+    return '<div style="padding:8px 0;' + (last ? '' : 'border-bottom:1px dashed #EFEBE4;') + '">'
+      + '<b>截至 ' + esc(a.weekEnd) + '</b>　' + esc(a.note) + '</div>';
+  }).join('');
+}
+
+/* ================= 快捷 chips ================= */
+function buildChips(){
+  var pc = document.getElementById('plusChips');
+  var mc = document.getElementById('minusChips');
+  pc.innerHTML = PLUS.map(function(p,i){
+    return '<button class="chip" data-kind="award" data-i="' + i + '">' + esc(p.label) + '<span class="p">+' + p.pts + '</span></button>';
+  }).join('');
+  mc.innerHTML = MINUS.map(function(p,i){
+    return '<button class="chip minus" data-kind="spend" data-i="' + i + '">' + esc(p.label) + '<span class="p">−' + p.pts + '</span></button>';
+  }).join('');
+  pc.addEventListener('click', chipHandler);
+  mc.addEventListener('click', chipHandler);
+}
+function chipHandler(ev){
+  var btn = ev.target.closest('.chip');
+  if(!btn) return;
+  var kind = btn.getAttribute('data-kind');
+  var i = Number(btn.getAttribute('data-i'));
+  var item = (kind === 'award' ? PLUS : MINUS)[i];
+  var delta = kind === 'award' ? item.pts : -item.pts;
+  addEntry(item.label, delta, '');
+}
+
+/* ================= 一键兑换 ================= */
+var DURATIONS = [
+  {min:15},
+  {min:30},
+  {min:45},
+  {min:60},
+  {min:90},
+  {min:120},
+  {min:60, x:2}
+];
+
+function durText(m){
+  if(m < 60) return m + ' 分钟';
+  var h = m / 60;
+  return (h % 1 === 0 ? h : h.toFixed(1)) + ' 小时';
+}
+
+function buildSpendChips(){
+  var box = document.getElementById('spendChips');
+  box.innerHTML = DURATIONS.map(function(d, i){
+    var cost = d.min / 5 * (d.x || 1);
+    var lab = durText(d.min) + (d.x ? '（超时双倍）' : '');
+    return '<button class="chip spend" data-d="' + i + '">' + lab + '<span class="p">−' + fmt(cost) + '</span></button>';
+  }).join('');
+  box.addEventListener('click', function(ev){
+    var b = ev.target.closest('.chip');
+    if(!b) return;
+    var d = DURATIONS[Number(b.getAttribute('data-d'))];
+    var cost = d.min / 5 * (d.x || 1);
+    var label = '兑换 ' + durText(d.min) + ' · ' + state.useFor + (d.x ? '（超时双倍）' : '');
+    addEntry(label, -cost, d.x ? '超时使用，双倍扣除' : '1 分 = 5 分钟');
+  });
+}
+
+function bindUseChips(){
+  document.getElementById('useChips').addEventListener('click', function(ev){
+    var b = ev.target.closest('.chip');
+    if(!b) return;
+    state.useFor = b.getAttribute('data-use');
+    save(); renderUse();
+    showToast('已切换到 ' + state.useFor, null);
+  });
+}
+
+function renderUse(){
+  if(!state.useFor) state.useFor = '电视';
+  [].forEach.call(document.getElementById('useChips').children, function(c){
+    c.classList.toggle('on', c.getAttribute('data-use') === state.useFor);
+  });
+  var bal = balance();
+  document.getElementById('spendNote').innerHTML = bal > 0
+    ? '当前 <b>' + fmt(bal) + '</b> 分，最多可兑换 <b>' + Math.round(bal*5) + '</b> 分钟' + state.useFor + '。'
+    : '当前 <b>' + fmt(bal) + '</b> 分，已经用光，先攒分再来兑换。';
+}
+
+/* ================= 增删 ================= */
+function addEntry(label, delta, note, date){
+  var entry = {id:uid(), date: date || todayISO(), delta: delta, label: label, note: note || ''};
+  state.entries.unshift(entry);
+  save(); render();
+  showToast(label + '　' + signed(delta) + ' 分', entry.id);
+  if(navigator.vibrate) navigator.vibrate(12);
+}
+
+function showToast(txt, undoId){
+  var t = document.getElementById('toast');
+  document.getElementById('toastTxt').textContent = txt;
+  pendingUndo = undoId || null;
+  document.getElementById('undoBtn').style.display = pendingUndo ? 'block' : 'none';
+  t.classList.add('on');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+}
+
+document.getElementById('undoBtn').addEventListener('click', function(){
+  if(!pendingUndo) return;
+  state.entries = state.entries.filter(function(e){ return e.id !== pendingUndo; });
+  pendingUndo = null;
+  save(); render();
+  document.getElementById('toast').classList.remove('on');
+});
+
+document.getElementById('ledger').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-del]');
+  if(!b) return;
+  var id = b.getAttribute('data-del');
+  state.entries = state.entries.filter(function(e){ return e.id !== id; });
+  save(); render();
+  showToast('已删除一条记录', null);
+});
+
+/* ================= 弹层控制 ================= */
+var mask = document.getElementById('mask');
+var sheets = ['sheetAdd','sheetSpend','sheetBackup'];
+function openSheet(id){
+  closeSheets();
+  document.getElementById(id).classList.add('on');
+  mask.classList.add('on');
+}
+function closeSheets(){
+  sheets.forEach(function(s){ document.getElementById(s).classList.remove('on'); });
+  mask.classList.remove('on');
+}
+mask.addEventListener('click', closeSheets);
+
+/* 记一笔 */
+var curKind = 'award';
+document.getElementById('kindSeg').addEventListener('click', function(ev){
+  var b = ev.target.closest('button');
+  if(!b) return;
+  curKind = b.getAttribute('data-kind');
+  [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
+});
+function openAdd(kind){
+  curKind = kind || 'award';
+  [].forEach.call(document.getElementById('kindSeg').children, function(c){
+    c.classList.toggle('on', c.getAttribute('data-kind') === curKind);
+  });
+  document.getElementById('fLabel').value = '';
+  document.getElementById('fPoints').value = '';
+  document.getElementById('fDate').value = todayISO();
+  openSheet('sheetAdd');
+  setTimeout(function(){ document.getElementById('fLabel').focus(); }, 260);
+}
+document.getElementById('saveAdd').addEventListener('click', function(){
+  var label = document.getElementById('fLabel').value.trim() || (curKind==='award'?'加分':'扣分');
+  var pts = Math.abs(parseFloat(document.getElementById('fPoints').value || '0'));
+  var date = document.getElementById('fDate').value || todayISO();
+  if(!pts){ showToast('请填写分值', null); return; }
+  closeSheets();
+  addEntry(label, curKind === 'award' ? pts : -pts, '', date);
+});
+document.getElementById('closeAdd').addEventListener('click', closeSheets);
+
+/* 兑换 */
+function openSpend(){
+  document.getElementById('fMinutes').value = '';
+  document.getElementById('fUse').value = state.useFor || '电视';
+  updateSpendTip();
+  openSheet('sheetSpend');
+}
+document.getElementById('fMinutes').addEventListener('input', updateSpendTip);
+function updateSpendTip(){
+  var m = parseFloat(document.getElementById('fMinutes').value || '0');
+  var cost = m / 5;
+  var bud = balance();
+  document.getElementById('spendTip').innerHTML =
+    '将扣除 <b>' + fmt(cost) + '</b> 分，剩余 <b>' + fmt(bud - cost) + '</b> 分。';
+}
+document.getElementById('saveSpend').addEventListener('click', function(){
+  var m = parseFloat(document.getElementById('fMinutes').value || '0');
+  var use = document.getElementById('fUse').value;
+  if(!m){ showToast('请填写分钟数', null); return; }
+  state.useFor = use;
+  closeSheets();
+  addEntry('兑换 ' + m + ' 分钟 · ' + use, -(m/5), '1 分 = 5 分钟');
+});
+
+/* 周结算 */
+function settle(){
+  var bal = balance();
+  var res = window.confirm('确认结算本周？\n本周结余 ' + fmt(bal) + ' 分将转入储蓄池，流水归档并开始新的一周。');
+  if(!res) return;
+  var pos = sumPos(), neg = sumNeg();
+  state.archive.unshift({
+    weekEnd: weekEndISO(state.weekStart),
+    note: '本周赚 ' + fmt(pos) + ' 分，扣/花 ' + fmt(neg) + ' 分，结余 ' + fmt(bal) + ' 分转入储蓄池。'
+  });
+  if(bal > 0) state.pool += bal;
+  state.entries = [];
+  state.weekStart = nextWeekStart(state.weekStart);
+  save(); render();
+  showToast('已结算，新一周从 ' + state.weekStart + ' 开始', null);
+}
+function weekEndISO(start){
+  var d = new Date(start + 'T00:00:00');
+  d.setDate(d.getDate() + 6);
+  return d.toISOString().slice(0,10);
+}
+function nextWeekStart(start){
+  var d = new Date(start + 'T00:00:00');
+  d.setDate(d.getDate() + 7);
+  return d.toISOString().slice(0,10);
+}
+
+/* 备份 */
+function openBackup(){
+  document.getElementById('codeArea').value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  openSheet('sheetBackup');
+}
+document.getElementById('copyCode').addEventListener('click', function(){
+  var ta = document.getElementById('codeArea');
+  ta.select(); ta.setSelectionRange(0, 99999);
+  try{ document.execCommand('copy'); showToast('同步码已复制', null); }
+  catch(e){ showToast('请手动长按复制', null); }
+});
+document.getElementById('restoreCode').addEventListener('click', function(){
+  var raw = window.prompt('把同步码粘贴到这里：');
+  if(!raw) return;
+  try{
+    var obj = JSON.parse(decodeURIComponent(escape(atob(raw.trim()))));
+    if(!obj || !Array.isArray(obj.entries)) throw new Error('bad');
+    state = obj; save(); render();
+    showToast('已恢复账本', null);
+  }catch(e){ showToast('同步码无效，请检查后重试', null); }
+});
+document.getElementById('closeBackup').addEventListener('click', closeSheets);
+
+/* 顶部按钮 */
+document.querySelector('.actions').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-act]');
+  if(!b) return;
+  var act = b.getAttribute('data-act');
+  if(act === 'add') openAdd('award');
+  if(act === 'spend') openSpend();
+  if(act === 'settle') settle();
+  if(act === 'backup') openBackup();
+});
+
+/* 规则折叠 */
+document.querySelectorAll('.rule-toggle').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var id = btn.getAttribute('data-rule');
+    var body = document.getElementById(id);
+    var open = body.classList.toggle('open');
+    btn.classList.toggle('open', open);
+  });
+});
+
+/* 规则内容 */
+function renderRules(){
+  document.getElementById('r1').innerHTML = PLUS.map(function(p){
+    return '<div class="rv"><span>' + esc(p.label) + '</span><span class="pt p">+' + p.pts + '</span></div>';
+  }).join('') + '<div class="note">跳绳 1000 个且开合跳 200 个以上，按 4 分计；每天常见组合是跳绳 4 + 作业 2 + 阅读/编程 3 + 家务 1 = 10 分。</div>';
+
+  document.getElementById('r2').innerHTML = MINUS.map(function(p){
+    return '<div class="rv"><span>' + esc(p.label) + '</span><span class="pt n">−' + p.pts + '</span></div>';
+  }).join('')
+  + '<div class="rv"><span>看电视 / 玩游戏（每小时）</span><span class="pt n">−12</span></div>'
+  + '<div class="rv"><span>超时使用（双倍）</span><span class="pt n">24 / 小时</span></div>'
+  + '<div class="note">游戏与电视共用同一套积分，按实际时长折算；到点不停再加扣 5 分。</div>';
+
+  document.getElementById('r3').innerHTML =
+    '<div class="rv"><span>1 分可兑换屏幕时间</span><span class="pt p">5 分钟</span></div>'
+  + '<div class="rv"><span>电视 / 游戏 / iPad</span><span class="pt p">共用同一额度</span></div>'
+    + '<div class="rv"><span>攒满 50 分额外加时</span><span class="pt p">+1 小时</span></div>'
+    + '<div class="rv"><span>兑换时段</span><span class="pt p">周一至五攒，周末兑</span></div>'
+    + '<div class="rv"><span>每周结余</span><span class="pt p">可转储蓄池</span></div>'
+    + '<div class="note">周结算会把本周结余自动存入储蓄池，然后开启新一周；储蓄池的分数不会因为周结算清零。</div>';
+}
+
+/* 顶部滚动态 */
+window.addEventListener('scroll', function(){
+  document.getElementById('hdr').classList.toggle('scrolled', window.scrollY > 4);
+}, {passive:true});
+
+/* 启动 */
+buildChips();
+buildSpendChips();
+bindUseChips();
+renderRules();
+render();
+</script>
+</body>
+</html>
