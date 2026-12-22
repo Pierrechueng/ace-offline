@@ -1,5 +1,5 @@
 // 由 scripts/build-offline.mjs 生成，缓存版本随页面内容变化。
-const CACHE = 'ace-offline-3f6587af7e';
+const CACHE = 'ace-offline-5634890644';
 const ASSETS = [
   './',
   './index.html',

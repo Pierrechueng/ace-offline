@@ -4260,7 +4260,9 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 }
 
 /* ===== 奇妙星学园主题（五浮岛实景） ===== */
-.sky-scene{position:relative;max-width:1080px;margin:6px auto 10px;min-height:690px}
+.sky-scene{position:relative;max-width:1080px;margin:6px auto 10px;min-height:730px}
+.sky-links{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sky-scene .sky-island{z-index:2}
 .sky-scene .subject-grid{position:absolute;inset:0;display:block}
 .sky-cloud{position:absolute;width:120px;height:38px;border-radius:999px;background:rgba(255,255,255,.85);filter:blur(1px);box-shadow:34px -14px 0 6px rgba(255,255,255,.8),-30px -10px 0 2px rgba(255,255,255,.75);animation:cloudDrift 26s ease-in-out infinite alternate;pointer-events:none}
 .cloud-a{left:6%;top:5%}
@@ -4285,11 +4287,11 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 .isle-chinese{left:1%;top:24%}
 .isle-math{left:37.5%;top:0;width:280px}
 .isle-english{right:1%;top:22%}
-.isle-science{left:15%;top:58%;width:246px}
-.isle-arcade{right:15%;top:56%;width:246px}
+.isle-science{left:24%;top:60%;width:246px}
+.isle-arcade{right:12%;top:56%;width:246px}
 @media (prefers-reduced-motion:reduce){.isle-float,.sky-cloud,.sky-spark{animation:none}}
 @media (max-width:900px){
-  .sky-scene{min-height:610px}
+  .sky-scene{min-height:660px}
   .sky-island{width:216px}
   .isle-math{width:232px;left:36%}
   .isle-science,.isle-arcade{width:206px}
@@ -4377,6 +4379,30 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
   .parent-gear small{display:none}
 }
 @media (prefers-reduced-motion:reduce){.arcade-strip::before,.arcade-strip::after{animation:none}}
+/* ===== 岛间连接 / 每日任务 / 能量星 ===== */
+.kid-badges{display:flex;gap:8px;margin-top:2px}
+.kid-badges em{font-style:normal;font-size:10px;font-weight:800;color:#9a6b1f;background:#fff4d6;border-radius:999px;padding:2px 8px}
+.quest-panel{position:absolute;left:0;bottom:0;z-index:3;width:252px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px -12px rgba(47,80,140,.4)}
+.quest-title{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--ink)}
+.quest-title small{font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:.08em}
+.quest-rows{display:flex;flex-direction:column;gap:7px}
+.quest-row{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:7px;font-size:11px;color:var(--ink)}
+.quest-check{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e3ecf5;color:#8aa2bd;font-size:10px;font-weight:800}
+.quest-row.done .quest-check{background:#7ed3a0;color:#fff}
+.quest-label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.quest-bar{display:block;height:5px;border-radius:999px;background:#e3ecf5;overflow:hidden}
+.quest-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7ed3a0,#4d96ff)}
+.quest-row b{font-size:10px;color:var(--ink-soft)}
+.quest-row.done b{color:#3e9e6e}
+.quest-chest{margin-top:10px;width:100%;padding:8px 10px;border:0;border-radius:14px;background:#e3ecf5;color:#8aa2bd;font:inherit;font-size:12px;font-weight:800;cursor:not-allowed}
+.quest-chest.ready{background:linear-gradient(120deg,#ffd93d,#ff9a62);color:#7a4a12;cursor:pointer;box-shadow:0 4px 0 rgba(122,74,18,.25);animation:chestPulse 1.6s ease-in-out infinite}
+.quest-chest.claimed{background:#eaf7ef;color:#3e9e6e;cursor:default;animation:none}
+@keyframes chestPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@media (max-width:700px){
+  .sky-links{display:none}
+  .quest-panel{position:static;width:100%;margin-top:2px}
+}
+@media (prefers-reduced-motion:reduce){.quest-chest.ready{animation:none}}
   </style>
 </head>
 <body class="page-home">
@@ -4430,12 +4456,42 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
         <span class="sky-spark spark-a" aria-hidden="true">✦</span>
         <span class="sky-spark spark-b" aria-hidden="true">✧</span>
         <span class="sky-spark spark-c" aria-hidden="true">✦</span>
+        <svg class="sky-links" viewBox="0 0 1080 730" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke-linecap="round" opacity=".85">
+            <path d="M143,307 Q344,190 545,140" stroke="#ff9a9e" stroke-width="16"/>
+            <path d="M143,307 Q344,190 545,140" stroke="#ffd93d" stroke-width="12"/>
+            <path d="M143,307 Q344,190 545,140" stroke="#a8e6a3" stroke-width="8.5"/>
+            <path d="M143,307 Q344,190 545,140" stroke="#9ad0f5" stroke-width="5"/>
+            <path d="M143,307 Q344,190 545,140" stroke="#c3aed6" stroke-width="2"/>
+            <path d="M545,140 Q740,190 937,293" stroke="#ff9a9e" stroke-width="16"/>
+            <path d="M545,140 Q740,190 937,293" stroke="#ffd93d" stroke-width="12"/>
+            <path d="M545,140 Q740,190 937,293" stroke="#a8e6a3" stroke-width="8.5"/>
+            <path d="M545,140 Q740,190 937,293" stroke="#9ad0f5" stroke-width="5"/>
+            <path d="M545,140 Q740,190 937,293" stroke="#c3aed6" stroke-width="2"/>
+          </g>
+          <g fill="#e8d9c3" stroke="#c9b79d" stroke-width="2">
+            <ellipse cx="170" cy="370" rx="15" ry="8"/>
+            <ellipse cx="215" cy="420" rx="14" ry="8"/>
+            <ellipse cx="265" cy="470" rx="14" ry="8"/>
+            <ellipse cx="320" cy="520" rx="13" ry="7"/>
+            <ellipse cx="860" cy="490" rx="14" ry="8"/>
+            <ellipse cx="890" cy="440" rx="14" ry="8"/>
+            <ellipse cx="915" cy="390" rx="13" ry="7"/>
+            <ellipse cx="930" cy="340" rx="12" ry="7"/>
+          </g>
+          <g fill="none" stroke-linecap="round">
+            <path d="M382,585 Q604,505 827,556" stroke="#b98d5f" stroke-width="10"/>
+            <path d="M382,571 Q604,491 827,542" stroke="#d9b98c" stroke-width="4"/>
+            <path d="M420,570v-12M480,551v-12M545,538v-12M610,532v-12M675,533v-12M740,540v-12M795,549v-12" stroke="#b98d5f" stroke-width="3"/>
+          </g>
+        </svg>
         <div class="kid-panel" data-enter style="--i: 1">
           <span class="kid-avatar" aria-hidden="true">🧒</span>
           <span class="kid-copy">
             <strong id="kidName">小朋友</strong>
             <small id="kidGrade">一年级</small>
             <em id="kidStats">还没有记录，先练一题吧</em>
+            <span class="kid-badges"><em id="kidStars">⭐ 能量星 0</em><em id="kidStreak">🔥 连续 0 天</em></span>
           </span>
         </div>
         <div class="subject-grid" id="subjectGrid"></div>
@@ -4451,6 +4507,11 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
             <span class="isle-plate"><strong>游戏街机岛</strong><small>GAME ARCADE →</small></span>
           </span>
         </button>
+        <div class="quest-panel" data-enter style="--i: 9">
+          <p class="quest-title">每日任务 <small>Daily Quest</small></p>
+          <div class="quest-rows" id="questRows"></div>
+          <button class="quest-chest" id="questChest" type="button" disabled>🎁 完成全部任务开宝箱</button>
+        </div>
       </section>
 
       <section class="arcade-strip" aria-labelledby="arcadeHeading" data-enter style="--i: 8">
@@ -7779,6 +7840,96 @@ window.AceGrade2Data = (() => {
     }
   }
 
+  const QUEST_STORE = 'ace-star-v1';
+  function loadStars() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(QUEST_STORE) || '{}');
+      return {
+        stars: Number(raw.stars) || 0,
+        claimed: raw.claimed && typeof raw.claimed === 'object' ? raw.claimed : {},
+      };
+    } catch {
+      return { stars: 0, claimed: {} };
+    }
+  }
+  function saveStars(data) {
+    try { localStorage.setItem(QUEST_STORE, JSON.stringify(data)); } catch { /* 忽略 */ }
+  }
+  function dayKeyOf(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+  function todayRounds() {
+    const key = dayKeyOf(new Date());
+    return progress.rounds.filter((row) => {
+      const d = new Date(row.date);
+      return !Number.isNaN(d.getTime()) && dayKeyOf(d) === key;
+    });
+  }
+  function questList() {
+    const rows = todayRounds();
+    const total = rows.reduce((sum, r) => sum + (r.questions || 0), 0);
+    const per = { math: 0, chinese: 0, english: 0 };
+    for (const r of rows) {
+      if (r.subjectCounts) {
+        for (const sid of Object.keys(per)) per[sid] += r.subjectCounts[sid] || 0;
+      } else if (per[r.subject] !== undefined) {
+        per[r.subject] += r.questions || 0;
+      }
+    }
+    const special = rows.filter((r) => r.mode === 'review' || r.mode === 'challenge').length;
+    return [
+      { label: '今日练题 10 道', cur: total, target: 10 },
+      { label: '语数英各练 3 题', cur: Math.min(per.math, per.chinese, per.english), target: 3 },
+      { label: '复习或限时挑战一局', cur: special, target: 1 },
+    ];
+  }
+  function learnStreak() {
+    const days = new Set();
+    for (const row of progress.rounds) {
+      const d = new Date(row.date);
+      if (!Number.isNaN(d.getTime())) days.add(dayKeyOf(d));
+    }
+    let streak = 0;
+    const cursor = new Date();
+    if (!days.has(dayKeyOf(cursor))) cursor.setDate(cursor.getDate() - 1);
+    while (days.has(dayKeyOf(cursor))) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }
+  function renderQuests() {
+    const box = $('questRows');
+    const chest = $('questChest');
+    if (!box || !chest) return;
+    const quests = questList();
+    const allDone = quests.every((q) => q.cur >= q.target);
+    const store = loadStars();
+    const claimedToday = Boolean(store.claimed[dayKeyOf(new Date())]);
+    box.innerHTML = quests.map((q) => {
+      const done = q.cur >= q.target;
+      const pct = Math.min(100, Math.round((q.cur / q.target) * 100));
+      return `
+        <div class="quest-row${done ? ' done' : ''}">
+          <span class="quest-check" aria-hidden="true">${done ? '✓' : '○'}</span>
+          <span class="quest-label">${q.label}<span class="quest-bar"><i style="width:${pct}%"></i></span></span>
+          <b>${Math.min(q.cur, q.target)}/${q.target}</b>
+        </div>`;
+    }).join('');
+    chest.classList.toggle('ready', allDone && !claimedToday);
+    chest.classList.toggle('claimed', claimedToday);
+    chest.disabled = !allDone || claimedToday;
+    chest.textContent = claimedToday
+      ? '🎉 今日宝箱已开 · +5 能量星'
+      : allDone
+        ? '🎁 开宝箱领 5 能量星'
+        : '🎁 完成全部任务开宝箱';
+    const starsEl = $('kidStars');
+    const streakEl = $('kidStreak');
+    if (starsEl) starsEl.textContent = `⭐ 能量星 ${store.stars}`;
+    if (streakEl) streakEl.textContent = `🔥 连续 ${learnStreak()} 天`;
+  }
+
   function renderArcadeMini() {
     const box = $('arcadeMini');
     const api = window.AceGames;
@@ -7837,6 +7988,7 @@ window.AceGrade2Data = (() => {
         : '还没有记录，先练一题吧';
     }
     renderArcadeMini();
+    renderQuests();
     updateReviewBadge();
     updateStorageNote();
   }
@@ -9315,6 +9467,20 @@ window.AceGrade2Data = (() => {
     const node = $(nodeId);
     if (node) node.addEventListener('click', () => els[target].click());
   });
+  const questChest = $('questChest');
+  if (questChest) {
+    questChest.addEventListener('click', () => {
+      const quests = questList();
+      if (!quests.every((q) => q.cur >= q.target)) return;
+      const store = loadStars();
+      const key = dayKeyOf(new Date());
+      if (store.claimed[key]) return;
+      store.claimed[key] = true;
+      store.stars += 5;
+      saveStars(store);
+      renderQuests();
+    });
+  }
   els.exploreBackBtn.addEventListener('click', showHome);
   els.reviewBtn.addEventListener('click', () => openReview('wrong'));
   els.reviewBackBtn.addEventListener('click', showHome);
