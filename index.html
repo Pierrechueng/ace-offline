@@ -4385,8 +4385,11 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 .quest-panel{position:absolute;left:0;bottom:0;z-index:3;width:252px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px -12px rgba(47,80,140,.4)}
 .quest-title{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--ink)}
 .quest-title small{font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:.08em}
-.quest-rows{display:flex;flex-direction:column;gap:7px}
-.quest-row{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:7px;font-size:11px;color:var(--ink)}
+.quest-hint{margin:-4px 0 8px;font-size:10px;color:var(--blue-deep);font-weight:700}
+.quest-rows{display:flex;flex-direction:column;gap:5px}
+.quest-row{display:grid;grid-template-columns:16px 1fr auto 12px;align-items:center;gap:7px;width:100%;padding:3px 5px;border:0;border-radius:10px;background:none;font:inherit;font-size:11px;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s ease}
+.quest-row:hover{background:rgba(77,150,255,.12)}
+.quest-go{color:var(--blue-deep);font-weight:800}
 .quest-check{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e3ecf5;color:#8aa2bd;font-size:10px;font-weight:800}
 .quest-row.done .quest-check{background:#7ed3a0;color:#fff}
 .quest-label{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -4509,6 +4512,7 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
         </button>
         <div class="quest-panel" data-enter style="--i: 9">
           <p class="quest-title">每日任务 <small>Daily Quest</small></p>
+          <p class="quest-hint">点任务直达对应练习</p>
           <div class="quest-rows" id="questRows"></div>
           <button class="quest-chest" id="questChest" type="button" disabled>🎁 完成全部任务开宝箱</button>
         </div>
@@ -7867,7 +7871,6 @@ window.AceGrade2Data = (() => {
   }
   function questList() {
     const rows = todayRounds();
-    const total = rows.reduce((sum, r) => sum + (r.questions || 0), 0);
     const per = { math: 0, chinese: 0, english: 0 };
     for (const r of rows) {
       if (r.subjectCounts) {
@@ -7878,9 +7881,10 @@ window.AceGrade2Data = (() => {
     }
     const special = rows.filter((r) => r.mode === 'review' || r.mode === 'challenge').length;
     return [
-      { label: '今日练题 10 道', cur: total, target: 10 },
-      { label: '语数英各练 3 题', cur: Math.min(per.math, per.chinese, per.english), target: 3 },
-      { label: '复习或限时挑战一局', cur: special, target: 1 },
+      { go: 'chinese', label: '语文 · 练 3 题', cur: per.chinese, target: 3 },
+      { go: 'math', label: '数学 · 练 3 题', cur: per.math, target: 3 },
+      { go: 'english', label: '英语 · 练 3 题', cur: per.english, target: 3 },
+      { go: 'review', label: '复习或挑战一局', cur: special, target: 1 },
     ];
   }
   function learnStreak() {
@@ -7910,11 +7914,12 @@ window.AceGrade2Data = (() => {
       const done = q.cur >= q.target;
       const pct = Math.min(100, Math.round((q.cur / q.target) * 100));
       return `
-        <div class="quest-row${done ? ' done' : ''}">
+        <button class="quest-row${done ? ' done' : ''}" type="button" data-quest-go="${q.go}" aria-label="${q.label}，点击直达对应练习">
           <span class="quest-check" aria-hidden="true">${done ? '✓' : '○'}</span>
           <span class="quest-label">${q.label}<span class="quest-bar"><i style="width:${pct}%"></i></span></span>
           <b>${Math.min(q.cur, q.target)}/${q.target}</b>
-        </div>`;
+          <span class="quest-go" aria-hidden="true">→</span>
+        </button>`;
     }).join('');
     chest.classList.toggle('ready', allDone && !claimedToday);
     chest.classList.toggle('claimed', claimedToday);
@@ -9468,6 +9473,16 @@ window.AceGrade2Data = (() => {
     if (node) node.addEventListener('click', () => els[target].click());
   });
   const questChest = $('questChest');
+  const questRowsEl = $('questRows');
+  if (questRowsEl) {
+    questRowsEl.addEventListener('click', (event) => {
+      const row = event.target.closest('[data-quest-go]');
+      if (!row) return;
+      const go = row.dataset.questGo;
+      if (go === 'review') openReview('wrong');
+      else openSubject(go);
+    });
+  }
   if (questChest) {
     questChest.addEventListener('click', () => {
       const quests = questList();
