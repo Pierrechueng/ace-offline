@@ -1,6 +1,22 @@
 // 由 scripts/build-offline.mjs 生成，缓存版本随页面内容变化。
-const CACHE = 'ace-offline-c9caa51a88';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './pinyin-adventure.html', './garden-defense.html', './portal-hunt.html'];
+const CACHE = 'ace-offline-8bc203db56';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './apple-touch-icon.png',
+  './pinyin-adventure.html',
+  './garden-defense.html',
+  './portal-hunt.html',
+  './squad-rush.html',
+  './ace-points.html',
+  './assets/sky-banner.jpg',
+  './assets/island-tree.jpg',
+  './assets/island-tower.jpg',
+  './assets/island-airship.jpg',
+  './assets/island-station.jpg',
+  './assets/three.min.js',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -25,9 +41,13 @@ self.addEventListener('fetch', (event) => {
       ? './garden-defense.html'
       : pathname.endsWith('/portal-hunt.html')
         ? './portal-hunt.html'
-      : pathname.endsWith('/pinyin-adventure.html')
-        ? './pinyin-adventure.html'
-        : './index.html';
+        : pathname.endsWith('/squad-rush.html')
+          ? './squad-rush.html'
+          : pathname.endsWith('/ace-points.html')
+            ? './ace-points.html'
+            : pathname.endsWith('/pinyin-adventure.html')
+              ? './pinyin-adventure.html'
+              : './index.html';
     event.respondWith(fetch(event.request).catch(() => caches.match(fallback)));
     return;
   }

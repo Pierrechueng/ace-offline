@@ -1,13 +1,13 @@
 {
-  "name": "Ace 学习乐园",
-  "short_name": "Ace 学习",
+  "name": "Ace 奇妙星学园",
+  "short_name": "奇妙星学园",
   "description": "一年级、二年级语文、数学、英语练习，离线可用。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1eadc",
-  "theme_color": "#f1eadc",
+  "background_color": "#e8f4fd",
+  "theme_color": "#cfe8fb",
   "lang": "zh-CN",
   "icons": [
     {

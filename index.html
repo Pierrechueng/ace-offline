@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title id="docTitle">Ace 学习乐园 · 一年级</title>
-  <meta name="theme-color" content="#fff8ee" />
+  <title id="docTitle">Ace 奇妙星学园 · 一年级</title>
+  <meta name="theme-color" content="#cfe8fb" />
   <meta id="metaDescription" name="description" content="一年级、二年级语文、数学、英语练习，离线可用，成绩保存在本机。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -17,23 +17,23 @@
 /* Ace 学习乐园 — shared styles */
 
 :root {
-  --cream: #fff8ee;
-  --cream-deep: #f7ecd9;
+  --cream: #eef6fc;
+  --cream-deep: #ddecf8;
   --paper: #ffffff;
-  --ink: #2f2a3d;
-  --ink-soft: #6b6478;
-  --line: #eadfce;
-  --orange: #ff8a3d;
-  --orange-deep: #e86f22;
-  --blue: #3f7dfb;
-  --blue-deep: #2a60d0;
-  --purple: #8a5cf6;
-  --green: #23a96a;
-  --green-deep: #17804f;
-  --pink: #ef5c88;
-  --yellow: #ffc531;
+  --ink: #2c3d55;
+  --ink-soft: #5c7089;
+  --line: #d7e5f2;
+  --orange: #ff9a62;
+  --orange-deep: #e8763a;
+  --blue: #4d96ff;
+  --blue-deep: #2f6fd0;
+  --purple: #a06cd5;
+  --green: #3fae7a;
+  --green-deep: #2a8a5c;
+  --pink: #ff7eb3;
+  --yellow: #ffd93d;
   --red: #e5484d;
-  --shadow: 0 18px 40px -24px rgba(63, 45, 22, 0.45);
+  --shadow: 0 18px 40px -24px rgba(47, 80, 140, 0.35);
   --radius-lg: 28px;
   --radius-md: 20px;
   --radius-sm: 14px;
@@ -62,9 +62,10 @@ body {
   font-family: var(--font);
   background-color: var(--cream);
   background-image:
-    radial-gradient(circle at 12% 8%, rgba(255, 197, 49, 0.18), transparent 38%),
-    radial-gradient(circle at 88% 12%, rgba(63, 125, 251, 0.12), transparent 40%),
-    radial-gradient(circle at 50% 100%, rgba(255, 138, 61, 0.12), transparent 45%);
+    radial-gradient(circle at 15% 6%, rgba(255, 255, 255, 0.75), transparent 34%),
+    radial-gradient(circle at 85% 14%, rgba(255, 217, 61, 0.14), transparent 36%),
+    radial-gradient(circle at 50% 100%, rgba(255, 126, 179, 0.10), transparent 42%),
+    linear-gradient(180deg, #cfe8fb 0%, #e6f3fc 46%, #fdf4e7 100%);
   background-attachment: fixed;
   line-height: 1.5;
 }
@@ -4258,23 +4259,54 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
   margin: 0;
 }
 
+/* ===== 奇妙星学园主题（浮岛风） ===== */
+.sky-banner{position:relative;max-width:1080px;margin:4px auto 18px;border-radius:28px;overflow:hidden;border:2px solid rgba(255,255,255,.8);box-shadow:0 14px 34px -20px rgba(47,80,140,.4)}
+.sky-banner img{display:block;width:100%;height:clamp(150px,26vw,280px);object-fit:cover;object-position:center 62%}
+.sky-banner-greet{position:absolute;left:18px;bottom:12px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);font-size:11px;font-weight:800;letter-spacing:.14em;color:#2f6fd0}
+.door-island{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.subject-door .door-art{position:relative;overflow:hidden;border-radius:20px}
+.subject-door .door-art::before,.subject-door .door-art::after{display:none}
+.subject-door .door-symbol{position:absolute;left:10px;top:10px;z-index:1;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.85);backdrop-filter:blur(4px);font-size:20px;box-shadow:0 4px 10px -4px rgba(47,80,140,.4)}
+.subject-door{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.9)}
+.quick-action{background:rgba(255,255,255,.8);backdrop-filter:blur(8px)}
+.explore-island{display:block;width:min(220px,58%);border-radius:22px;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 24px -14px rgba(47,80,140,.4);margin:0 0 14px}
+.squad-launch{margin-top:18px;border-color:#d9d2ec;background:linear-gradient(120deg,#fffdf8,#f1edf9);color:#43395f;box-shadow:0 8px 0 rgba(67,57,95,.07)}
+.squad-launch:hover{border-color:#a795d4;box-shadow:0 11px 0 rgba(67,57,95,.07)}
+.squad-launch .garden-launch-art{background:#e8e1f6}
+.squad-launch .garden-launch-kicker{background:#e8e1f6;color:#5b4a86}
+.squad-launch .garden-launch-copy strong{color:#43395f}
+.squad-launch .garden-launch-copy>span:not(.garden-launch-kicker){color:#655a82}
+.squad-launch .garden-launch-copy small{color:#776d92}
+.squad-launch .garden-launch-action{color:#5b4a86}
+.squad-launch-tag{font-style:normal;font-size:11px;font-weight:800;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:999px;background:#f6e3c8;color:#9a6b1f}
+.parent-center{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 12px;border-radius:20px;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.8);backdrop-filter:blur(8px);text-decoration:none;color:var(--ink);box-shadow:0 6px 18px -12px rgba(47,80,140,.35);transition:transform .16s ease,border-color .16s ease}
+.parent-center:hover{transform:translateY(-2px);border-color:var(--blue)}
+.parent-center-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#dcebfb;font-size:22px}
+.parent-center-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.parent-center-copy strong{font-size:15px}
+.parent-center-copy small{font-size:12px;color:var(--ink-soft)}
+.parent-center-go{margin-left:auto;font-weight:800;color:var(--blue-deep)}
+@media (max-width:700px){
+  .subject-door .door-symbol{display:none}
+  .sky-banner img{height:clamp(120px,34vw,200px)}
+}
   </style>
 </head>
 <body class="page-home">
   <div id="homeView">
     <header class="site-header" data-enter style="--i: 0">
-      <a class="brand" href="#" id="brandHome" aria-label="Ace 学习乐园首页">
+      <a class="brand" href="#" id="brandHome" aria-label="Ace 奇妙星学园首页">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="44" height="44">
-            <rect width="64" height="64" rx="18" fill="#ff8a3d"/>
-            <path d="M32 14l5.2 11.5 12.6 1.6-9.3 8.6 2.5 12.4L32 42.1l-11 6 2.5-12.4-9.3-8.6 12.6-1.6z" fill="#fff8ee"/>
-            <circle cx="27.5" cy="30.5" r="2.1" fill="#e86f22"/>
-            <circle cx="38.5" cy="30.5" r="2.1" fill="#e86f22"/>
-            <path d="M28.5 36.5c2.1 2.6 6 2.6 8.1 0" fill="none" stroke="#e86f22" stroke-width="2.4" stroke-linecap="round"/>
+            <rect width="64" height="64" rx="18" fill="#4d96ff"/>
+            <path d="M32 14l5.2 11.5 12.6 1.6-9.3 8.6 2.5 12.4L32 42.1l-11 6 2.5-12.4-9.3-8.6 12.6-1.6z" fill="#ffd93d"/>
+            <circle cx="27.5" cy="30.5" r="2.1" fill="#2f6fd0"/>
+            <circle cx="38.5" cy="30.5" r="2.1" fill="#2f6fd0"/>
+            <path d="M28.5 36.5c2.1 2.6 6 2.6 8.1 0" fill="none" stroke="#2f6fd0" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
         </span>
         <span class="brand-text">
-          <strong>Ace 学习乐园</strong>
+          <strong>Ace · 奇妙星学园</strong>
           <small id="brandSub">一年级 · 本地版</small>
         </span>
       </a>
@@ -4292,8 +4324,12 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
     </header>
 
     <main class="home-main">
+      <div class="sky-banner" data-enter style="--i: 1" aria-hidden="true">
+        <img src="./assets/sky-banner.jpg" alt="" loading="eager" />
+        <span class="sky-banner-greet">FUTURE STAR ACADEMY</span>
+      </div>
       <section class="hero-intro" aria-labelledby="homeTitle">
-        <h1 id="homeTitle" data-enter style="--i: 1">今天练哪一科？</h1>
+        <h1 id="homeTitle" data-enter style="--i: 1">今天想去哪座岛学习？</h1>
         <div class="hero-aside" data-enter style="--i: 2">
           <p id="heroLead">选一科开始，练 10 分钟。做错的题会自动收进复习本。</p>
           <div class="record-chip">
@@ -4328,11 +4364,11 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           </span>
           <span class="quick-label">小游戏</span>
         </button>
-        <a class="quick-action" id="exploreTeaser" href="#explore">
+        <a class="quick-action" id="exploreTeaser" href="#explore" aria-label="课外发现：奇妙探索站">
           <span class="quick-icon quick-icon--explore" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M15.5 15.5 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="m10.8 7.8.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>
           </span>
-          <span class="quick-label">课外发现</span>
+          <span class="quick-label">奇妙探索站</span>
         </a>
       </nav>
     </main>
@@ -4359,6 +4395,14 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           </nav>
         </div>
         <div class="footer-side">
+          <a class="parent-center" href="./ace-points.html" aria-label="打开配置与家长中心：积分账本">
+            <span class="parent-center-icon" aria-hidden="true">⚙️</span>
+            <span class="parent-center-copy">
+              <strong>配置与家长中心</strong>
+              <small>积分账本 · 屏幕时间兑换 · 多小朋友记账</small>
+            </span>
+            <span class="parent-center-go" aria-hidden="true">→</span>
+          </a>
           <p class="footer-net"><span class="net-dot" aria-hidden="true"></span>无需联网 · 成绩只在这台设备</p>
           <details class="about-details">
             <summary>本地版说明</summary>
@@ -4370,7 +4414,7 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           </details>
         </div>
       </div>
-      <p class="footer-legal" id="footerText">Ace 学习乐园 · 一年级本地版</p>
+      <p class="footer-legal" id="footerText">Ace 奇妙星学园 · 一年级本地版</p>
     </footer>
   </div>
   <div id="reviewView" hidden>
@@ -4404,7 +4448,8 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
     <main>
       <section class="explore-hero">
         <div class="explore-copy">
-          <p class="eyebrow">课外 · 好奇心</p>
+          <img class="explore-island" src="./assets/island-station.jpg" alt="" loading="lazy" aria-hidden="true" />
+          <p class="eyebrow">科学 · 奇妙探索站</p>
           <h2 class="explore-heading">学校里学不到的问题</h2>
           <p class="explore-lead">课本之外，还有一整个世界的为什么。挑一条看看，不用背，也不用考。</p>
           <div class="explore-meter" id="exSeenBar" role="progressbar" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0" aria-label="看过的条数">
@@ -4643,8 +4688,8 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
         <span>返回</span>
       </button>
       <div class="topbar-title">
-        <h1>小游戏</h1>
-        <p>玩着练 · 数学 语文 英语</p>
+        <h1>自研趣味小游戏</h1>
+        <p>GAME ARCADE · 玩着练</p>
       </div>
       <div class="topbar-tools"></div>
     </header>
@@ -4668,6 +4713,16 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           <small>4 间密室 · 隐蔽角落与家具背后 · 方向键 / 触屏按钮都能走</small>
         </span>
         <span class="garden-launch-action" style="color:#2f6f9e">开始寻找 <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="garden-launch squad-launch" id="squadLaunch" href="./squad-rush.html" aria-label="开始尸潮公路：3D 车队闯关游戏（打僵尸题材，建议家长陪玩）">
+        <span class="garden-launch-art" aria-hidden="true">🚙</span>
+        <span class="garden-launch-copy">
+          <span class="garden-launch-kicker">3D 车队闯关</span>
+          <strong>尸潮公路 <em class="squad-launch-tag">家长陪玩</em></strong>
+          <span>开着小队卡车冲过公路，穿蓝门加人、躲红门和路障，解锁机甲打终点 Boss。</span>
+          <small>打僵尸题材 · 建议家长陪着玩 · 键盘 / 触屏都能开</small>
+        </span>
+        <span class="garden-launch-action">发车 <span aria-hidden="true">→</span></span>
       </a>
       <a class="garden-launch xian-launch" id="xianLaunch" href="https://ai-cloud-d6g40gw6a8d67cb5e-1254310106.tcloudbaseapp.com" target="_blank" rel="noopener noreferrer" aria-label="打开书山江湖：三科答题修仙养成游戏（外部网站）">
         <span class="garden-launch-art" aria-hidden="true">⚔️</span>
@@ -7544,7 +7599,7 @@ window.AceGrade2Data = (() => {
 
   function renderChrome() {
     const isG2 = currentGrade === 2;
-    if (els.docTitle) els.docTitle.textContent = `Ace 学习乐园 · ${isG2 ? '二年级' : '一年级'}`;
+    if (els.docTitle) els.docTitle.textContent = `Ace 奇妙星学园 · ${isG2 ? '二年级' : '一年级'}`;
     if (els.metaDescription) {
       els.metaDescription.setAttribute(
         'content',
@@ -7566,7 +7621,7 @@ window.AceGrade2Data = (() => {
         : '内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。';
     }
     if (els.footerText) {
-      els.footerText.textContent = `Ace 学习乐园 · ${isG2 ? '二年级' : '一年级'}本地版`;
+      els.footerText.textContent = `Ace 奇妙星学园 · ${isG2 ? '二年级' : '一年级'}本地版`;
     }
     if (els.gradeSwitch) {
       for (const button of els.gradeSwitch.querySelectorAll('[data-grade]')) {
@@ -7582,14 +7637,21 @@ window.AceGrade2Data = (() => {
     els.subjectGrid.innerHTML = SUBJECTS.map((subject, index) => {
       const stats = subjectStats(subject.id);
       const count = SUBJECT_TOPICS[subject.id].length;
+      const ISLANDS = {
+        math: { img: './assets/island-tower.jpg', name: '数学 · 魔法几何塔' },
+        chinese: { img: './assets/island-tree.jpg', name: '语文 · 汉字奇幻树' },
+        english: { img: './assets/island-airship.jpg', name: '英语 · 字母飞空艇' },
+      };
+      const island = ISLANDS[subject.id];
       return `
         <a class="subject-door" href="#" data-subject="${subject.id}" data-tone="${subject.tone}" data-enter style="--i: ${index + 3}">
           <span class="door-art" aria-hidden="true">
+            ${island ? `<img class="door-island" src="${island.img}" alt="" loading="lazy" />` : ''}
             <span class="door-symbol">${subject.symbol}</span>
           </span>
           <div class="door-copy">
             <div class="door-head">
-              <h3 class="door-title">${subject.title}</h3>
+              <h3 class="door-title">${island ? island.name : subject.title}</h3>
               <span class="door-go" aria-hidden="true">→</span>
             </div>
             <p class="door-sub">${subject.subtitle}</p>

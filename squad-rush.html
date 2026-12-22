@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>SQUAD RUSH 3D · 尸潮公路</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#070c14;color:#eaf4ff;user-select:none;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.panel{background:linear-gradient(160deg,rgba(12,22,38,.72),rgba(8,14,26,.55));
+  border:1px solid rgba(120,220,255,.35);border-radius:14px;backdrop-filter:blur(8px);
+  box-shadow:0 8px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+#squadBox{position:absolute;left:14px;top:14px;padding:8px 16px}
+#squadBox small{display:block;font-size:10px;color:#7fd4ff;letter-spacing:3px}
+#squadNum{font-size:36px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 16px rgba(53,224,255,.9)}
+#progWrap{position:absolute;left:50%;transform:translateX(-50%);top:20px;width:40%;max-width:380px}
+#progBg{height:8px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+#progFill{height:100%;width:0;background:linear-gradient(90deg,#35e0ff,#7cff5a);box-shadow:0 0 12px #35e0ff}
+#progTxt{text-align:center;font-size:10px;margin-top:5px;color:#a9cbe4;letter-spacing:2px}
+#scoreBox{position:absolute;right:14px;top:14px;padding:8px 14px;text-align:right;font-size:10px;
+  color:#7fd4ff;letter-spacing:2px}
+#scoreNum{font-size:24px;font-weight:900;color:#ffd75a;text-shadow:0 0 14px rgba(255,190,60,.6)}
+#mechPanel{position:absolute;right:14px;top:84px;width:180px;padding:9px 12px;opacity:0;transition:opacity .25s}
+#mechName{font-size:12px;color:#7cff5a;font-weight:800;letter-spacing:1px}
+#mechBarBg{height:7px;background:rgba(255,255,255,.16);border-radius:5px;margin-top:7px;overflow:hidden}
+#mechBar{height:100%;width:0;background:linear-gradient(90deg,#7cff5a,#35e0ff);box-shadow:0 0 10px #7cff5a}
+#mechHits{font-size:10px;color:#b9ffc9;margin-top:5px}
+#bossWrap{position:absolute;left:50%;transform:translateX(-50%);top:62px;width:56%;max-width:460px;opacity:0;transition:opacity .3s}
+#bossName{font-size:11px;color:#ff8a9a;letter-spacing:3px;text-align:center;margin-bottom:4px;font-weight:800}
+#bossBg{height:12px;border-radius:7px;background:rgba(0,0,0,.5);border:1px solid rgba(255,90,110,.5);overflow:hidden}
+#bossBar{height:100%;width:100%;background:linear-gradient(90deg,#ff3b52,#ff9f43);box-shadow:0 0 14px #ff3b52}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;font-size:13px;color:#ffe9a8;
+  text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s;text-align:center;width:92%}
+#focusBtn{position:absolute;right:20px;bottom:28px;width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#6ff0ff,#0a5f7d 70%);border:2px solid rgba(190,245,255,.9);
+  color:#03222e;font-weight:900;font-size:13px;line-height:1.3;pointer-events:auto;display:flex;
+  align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 26px rgba(60,220,255,.35)}
+#focusBtn.on{background:radial-gradient(circle at 34% 28%,#ffe98a,#ff7a2f 70%);border-color:#fff;
+  box-shadow:0 0 34px rgba(255,160,60,.7)}
+#quality{position:absolute;left:14px;bottom:16px;font-size:10px;color:#6f8ba6;letter-spacing:1px}
+.float{position:absolute;font-weight:900;font-size:20px;text-shadow:0 2px 8px #000;will-change:transform,opacity}
+.screen{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,rgba(14,28,48,.9),rgba(4,8,14,.96));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:20}
+.screen h1{font-size:30px;margin-bottom:14px;letter-spacing:2px;
+  background:linear-gradient(90deg,#35e0ff,#7cff5a,#ffd75a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.screen p{font-size:13.5px;color:#a9c6dd;line-height:2.1;max-width:440px}
+.btn{margin-top:24px;pointer-events:auto;padding:15px 44px;border:none;border-radius:32px;font-size:16px;
+  font-weight:900;letter-spacing:2px;color:#03222e;background:linear-gradient(90deg,#35e0ff,#7cff5a);cursor:pointer;
+  box-shadow:0 10px 30px rgba(53,224,255,.4)}
+#stats{margin-top:16px;font-size:14px;color:#ffd75a;line-height:2}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<a href="./index.html" style="position:fixed;left:12px;bottom:12px;z-index:60;padding:7px 14px;border-radius:999px;background:rgba(12,22,38,.72);border:1px solid rgba(120,220,255,.35);color:#9fdcff;font-size:12px;font-weight:700;text-decoration:none;backdrop-filter:blur(6px)">← 回 Ace 奇妙星学园</a>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div id="squadBox" class="panel"><small>SQUAD</small><div id="squadNum">1</div></div>
+  <div id="progWrap"><div id="progBg"><div id="progFill"></div></div><div id="progTxt">STAGE 1</div></div>
+  <div id="scoreBox" class="panel">SCORE<div id="scoreNum">0</div></div>
+  <div id="mechPanel" class="panel"><div id="mechName">MECH T1</div>
+    <div id="mechBarBg"><div id="mechBar"></div></div><div id="mechHits">0 / 30</div></div>
+  <div id="bossWrap"><div id="bossName">◆ APEX MUTANT ◆</div><div id="bossBg"><div id="bossBar"></div></div></div>
+  <div id="tip"></div>
+  <div id="focusBtn">集中火力<br>解锁机甲</div>
+  <div id="quality"></div>
+</div>
+
+<div class="screen" id="startScreen">
+  <h1>SQUAD RUSH 3D</h1>
+  <p>
+    🖱️ <b>拖动鼠标 / 手指</b> 或 <b>A D / ← →</b> 左右移动，AUG 自动开火<br>
+    🔵 穿<b>蓝门</b>加人（+5 / ×2） 🔴 别穿<b>红门</b>（-4 / ÷2）<br>
+    🚧 撞路障 / 报废车 / 油桶 → <b>扣 3 人 + 减速</b><br>
+    🤖 右侧短岔口的<b>友军机甲</b>：按住 <b>空格 / 右下按钮</b> 打能量锁环<br>
+    命中达标即解锁，T1 → T2 → T3 一台比一台强<br>
+    🧟 人数归零失败 · 冲到终点击杀 Boss 通关 · <b>R</b> 重开 · <b>P</b> 切换画质
+  </p>
+  <button class="btn" id="startBtn">开始游戏</button>
+</div>
+
+<div class="screen hide" id="endScreen">
+  <h1 id="endTitle">GAME OVER</h1><p id="endDesc"></p><div id="stats"></div>
+  <button class="btn" id="againBtn">再来一局</button>
+</div>
+
+<div class="screen hide" id="errScreen">
+  <h1>无法加载 3D 引擎</h1>
+  <p>3D 引擎加载失败。本站已内置 ./assets/three.min.js，<br>请刷新重试；若仍失败请检查浏览器是否禁止了本地脚本。</p>
+</div>
+
+<script>
+const CDNS=[
+ './assets/three.min.js',
+ 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+ 'https://unpkg.com/three@0.128.0/build/three.min.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
+(function load(i){
+  if(i>=CDNS.length){document.getElementById('errScreen').classList.remove('hide');return;}
+  const s=document.createElement('script');
+  s.src=CDNS[i]; s.onload=()=>window.THREE?boot():load(i+1); s.onerror=()=>load(i+1);
+  document.head.appendChild(s);
+})(0);
+
+function boot(){
+/* ================= 可调参数 ================= */
+const CONFIG={
+  road:{halfWidth:9,length:1500,lanes:4},
+  player:{speed:15,focusMul:.38,xLerp:13,startSquad:1,maxSquad:36},
+  gun:{fireRate:2.6,damage:12,bulletSpeed:105,life:1.2,spread:.45},
+  zombie:{
+    normal:{hp:30,speed:3.0,scale:1.0,color:0x74c25c,score:10},
+    fat:{hp:140,speed:1.9,scale:1.7,color:0x4a8a3c,score:30},
+    runner:{hp:20,speed:5.4,scale:.85,color:0xb2e35c,score:15},
+    boss:{hp:2600,speed:2.6,scale:4.2,color:0x2c6b28,score:800}},
+  wave:{i0:2.2,i1:.85,n0:4,n1:10,maxAlive:56},
+  mech:{pocketX:14.5,ahead:52,behind:16,tiers:[
+    {z:-230,need:30,dmg:34,rate:.50,splash:1.9,color:0x35e0ff,name:'MECH T1'},
+    {z:-560,need:70,dmg:55,rate:.34,splash:2.7,color:0x7cff5a,name:'MECH T2'},
+    {z:-900,need:140,dmg:105,rate:.26,splash:3.7,color:0xffc93d,name:'MECH T3'}]},
+  gate:{width:8.4,ops:[
+    {t:'add',v:5,label:'+5',good:true},{t:'mul',v:2,label:'×2',good:true},
+    {t:'sub',v:4,label:'-4',good:false},{t:'div',v:2,label:'÷2',good:false}]},
+  obstacle:{loss:3,slowTime:.7,slowMul:.45,invuln:.8},
+  level:{length:1180},
+  camera:{height:21,back:19,ahead:10,fov:52}
+};
+const FORWARD=-1;                       // 前方 = -Z，全局统一
+const $=id=>document.getElementById(id);
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ================= 渲染器 / 场景 ================= */
+let renderer,scene,camera,clock,sun,sky;
+let QUALITY={bloom:true,shadow:true,pr:Math.min(devicePixelRatio,1.75)};
+const G={running:false,over:false,x:0,z:0,prevZ:0,slowT:0,invulnT:0,focus:false,
+  squad:[],zombies:[],bullets:[],particles:[],gates:[],obstacles:[],mechs:[],allies:[],shells:[],
+  score:0,kills:0,unlocked:0,waveT:0,shake:0,time:0,bossSpawned:false,boss:null,camX:0,fov:CONFIG.camera.fov};
+const pool={person:[],zombie:{normal:[],fat:[],runner:[],boss:[]},bullet:[],particle:[],shell:[]};
+
+const GEO={
+  box:new THREE.BoxGeometry(1,1,1),
+  sph:new THREE.SphereGeometry(.5,12,10),
+  cyl:new THREE.CylinderGeometry(.5,.5,1,12),
+  cone:new THREE.ConeGeometry(.5,1,12),
+  tor:new THREE.TorusGeometry(1,.07,8,28),
+  plane:new THREE.PlaneGeometry(1,1),
+  circle:new THREE.CircleGeometry(1,20)
+};
+function std(o){return new THREE.MeshStandardMaterial(o);}
+const MAT={
+  skin:std({color:0xe8b98d,roughness:.85}),
+  hero:std({color:0x2f7fd8,roughness:.55,metalness:.15}),
+  mate:std({color:0x3f95dd,roughness:.6,metalness:.1}),
+  gear:std({color:0x232830,roughness:.7,metalness:.3}),
+  gun:std({color:0x1e2229,roughness:.45,metalness:.65}),
+  visor:new THREE.MeshBasicMaterial({color:0x7ef0ff}),
+  rail:std({color:0x93a0b0,roughness:.5,metalness:.7}),
+  curb:std({color:0x59636f,roughness:.9}),
+  lampPost:std({color:0x3a434f,roughness:.6,metalness:.5}),
+  lampGlow:new THREE.MeshBasicMaterial({color:0xffd9a0}),
+  obsA:std({color:0xff7a2f,roughness:.7}),
+  obsB:std({color:0xf0f0f0,roughness:.8}),
+  car:std({color:0x8d97a6,roughness:.45,metalness:.55}),
+  glass:std({color:0x1b2a38,roughness:.15,metalness:.2}),
+  tire:std({color:0x14171c,roughness:.95}),
+  barrel:std({color:0xcf4a34,roughness:.6,metalness:.3}),
+  goodFrame:std({color:0x1a6f8f,emissive:0x35e0ff,emissiveIntensity:1.5,roughness:.4}),
+  badFrame:std({color:0x8f1a2a,emissive:0xff3b52,emissiveIntensity:1.5,roughness:.4}),
+  bullet:new THREE.MeshBasicMaterial({color:0xfff0a8,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),
+  allyBullet:new THREE.MeshBasicMaterial({color:0xa8f6ff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),
+  shadowBlob:new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false})
+};
+function part(parent,geo,mat,sx,sy,sz,px,py,pz,shadow){
+  const m=new THREE.Mesh(geo,mat);
+  m.scale.set(sx,sy,sz); m.position.set(px,py,pz);
+  if(shadow!==false){m.castShadow=true;}
+  parent.add(m); return m;
+}
+
+/* ================= 程序化贴图 ================= */
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function tex(canvas,rx,ry){
+  const t=new THREE.CanvasTexture(canvas);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx||1,ry||1);
+  t.anisotropy=renderer.capabilities.getMaxAnisotropy(); t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+function roadTexture(){
+  const c=cv(512,512),x=c.getContext('2d');
+  x.fillStyle='#3a424e';x.fillRect(0,0,512,512);
+  for(let i=0;i<26000;i++){
+    const g=40+Math.random()*70;
+    x.fillStyle=`rgba(${g},${g+4},${g+10},${Math.random()*.5})`;
+    x.fillRect(Math.random()*512,Math.random()*512,2,2);
+  }
+  for(let i=0;i<26;i++){ // 裂缝
+    x.strokeStyle='rgba(24,28,34,.55)';x.lineWidth=Math.random()*2+.5;x.beginPath();
+    let px=Math.random()*512,py=Math.random()*512;x.moveTo(px,py);
+    for(let k=0;k<5;k++){px+=rnd(-40,40);py+=rnd(-40,40);x.lineTo(px,py);}x.stroke();
+  }
+  x.fillStyle='rgba(235,240,245,.85)';
+  x.fillRect(14,0,7,512); x.fillRect(491,0,7,512);          // 边线
+  for(let l=1;l<CONFIG.road.lanes;l++){                      // 车道虚线
+    const px=512*l/CONFIG.road.lanes;
+    for(let y=0;y<512;y+=128) x.fillRect(px-3,y,6,74);
+  }
+  return tex(c,1,CONFIG.road.length/16);
+}
+function groundTexture(){
+  const c=cv(256,256),x=c.getContext('2d');
+  x.fillStyle='#2b3340';x.fillRect(0,0,256,256);
+  for(let i=0;i<9000;i++){
+    const g=30+Math.random()*45;
+    x.fillStyle=`rgba(${g},${g+8},${g+4},${Math.random()*.6})`;
+    x.fillRect(Math.random()*256,Math.random()*256,3,3);
+  }
+  return tex(c,26,220);
+}
+function buildingTextures(){
+  const a=cv(128,256),b=cv(128,256),ca=a.getContext('2d'),cb=b.getContext('2d');
+  ca.fillStyle='#2a3342';ca.fillRect(0,0,128,256);
+  cb.fillStyle='#000';cb.fillRect(0,0,128,256);
+  for(let y=8;y<248;y+=18)for(let x=8;x<120;x+=18){
+    const lit=Math.random()<.42;
+    ca.fillStyle=lit?'#ffd79a':'#1a2230';ca.fillRect(x,y,11,12);
+    if(lit){cb.fillStyle=Math.random()<.5?'#ffcf8a':'#8fd8ff';cb.fillRect(x,y,11,12);}
+  }
+  return {map:tex(a,1,1),emissive:tex(b,1,1)};
+}
+function glowTexture(){
+  const c=cv(128,128),x=c.getContext('2d');
+  const g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+let GLOW;
+function glowSprite(color,size,opacity){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color,transparent:true,
+    blending:THREE.AdditiveBlending,depthWrite:false,opacity:opacity===undefined?1:opacity}));
+  s.scale.set(size,size,1);return s;
+}
+const labelCache={};
+function labelTex(text,color,size){
+  const k=text+color+(size||64); if(labelCache[k])return labelCache[k];
+  const c=cv(256,128),x=c.getContext('2d');
+  x.font=`900 ${size||64}px sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=11;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(text,128,64);
+  x.fillStyle=color;x.fillText(text,128,64);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return labelCache[k]=t;
+}
+function labelSprite(text,color,scale){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(text,color),transparent:true,depthTest:false}));
+  s.scale.set(scale,scale*.5,1);s.renderOrder=10;return s;
+}
+
+/* ================= 初始化 ================= */
+function initThree(){
+  renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(QUALITY.pr);
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.08;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  GLOW=glowTexture();
+
+  scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x2b4560,60,175);
+  camera=new THREE.PerspectiveCamera(CONFIG.camera.fov,innerWidth/innerHeight,.1,420);
+  clock=new THREE.Clock();
+
+  scene.add(new THREE.HemisphereLight(0x9fc8ff,0x2a2f38,.55));
+  sun=new THREE.DirectionalLight(0xffd9a8,1.55);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  const sc=sun.shadow.camera;
+  sc.left=-32;sc.right=32;sc.top=42;sc.bottom=-42;sc.near=1;sc.far=140;
+  sun.shadow.bias=-0.0009; sun.shadow.normalBias=0.03;
+  scene.add(sun); scene.add(sun.target);
+  const fill=new THREE.DirectionalLight(0x5b8cff,.45); fill.position.set(20,18,-25); scene.add(fill);
+
+  // 渐变天空穹顶
+  sky=new THREE.Mesh(new THREE.SphereGeometry(300,24,16),new THREE.ShaderMaterial({
+    side:THREE.BackSide,depthWrite:false,fog:false,
+    uniforms:{top:{value:new THREE.Color(0x0a1730)},mid:{value:new THREE.Color(0x2b4560)},
+              bot:{value:new THREE.Color(0x6d5a72)},sunDir:{value:new THREE.Vector3(-.5,.28,-.8).normalize()}},
+    vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 vP;uniform vec3 top,mid,bot,sunDir;
+      void main(){float h=clamp(vP.y*.5+.5,0.,1.);
+        vec3 c=mix(bot,mid,smoothstep(.42,.55,h)); c=mix(c,top,smoothstep(.55,.95,h));
+        float s=pow(max(dot(vP,normalize(sunDir)),0.),24.);
+        c+=vec3(1.,.72,.42)*s*.9;
+        gl_FragColor=vec4(c,1.);}`
+  }));
+  sky.frustumCulled=false; scene.add(sky);
+  addEventListener('resize',onResize);
+}
+
+/* ================= 后处理：Bloom + 暗角 ================= */
+const POST={};
+function initPost(){
+  const w=Math.floor(innerWidth*QUALITY.pr),h=Math.floor(innerHeight*QUALITY.pr);
+  const isW2=renderer.capabilities.isWebGL2;
+  const RTC=(isW2&&THREE.WebGLMultisampleRenderTarget)?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget;
+  const opt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat};
+  POST.scene=new RTC(w,h,opt); if(POST.scene.samples!==undefined)POST.scene.samples=4;
+  POST.scene.texture.encoding=THREE.sRGBEncoding;
+  POST.a=new THREE.WebGLRenderTarget(w>>1,h>>1,opt);
+  POST.b=new THREE.WebGLRenderTarget(w>>1,h>>1,opt);
+  POST.quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  POST.quadScene=new THREE.Scene();
+  POST.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);
+  POST.quadScene.add(POST.quad);
+  const VS=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+  POST.bright=new THREE.ShaderMaterial({uniforms:{tD:{value:null},thr:{value:.62}},vertexShader:VS,
+    fragmentShader:`varying vec2 vUv;uniform sampler2D tD;uniform float thr;
+      void main(){vec3 c=texture2D(tD,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));
+        gl_FragColor=vec4(c*smoothstep(thr,thr+.28,l),1.);}`});
+  POST.blur=new THREE.ShaderMaterial({uniforms:{tD:{value:null},dir:{value:new THREE.Vector2(1,0)},
+    res:{value:new THREE.Vector2(w>>1,h>>1)}},vertexShader:VS,
+    fragmentShader:`varying vec2 vUv;uniform sampler2D tD;uniform vec2 dir,res;
+      void main(){vec2 t=dir/res;vec3 s=texture2D(tD,vUv).rgb*.2270270;
+        s+=texture2D(tD,vUv+t*1.3846).rgb*.3162162;s+=texture2D(tD,vUv-t*1.3846).rgb*.3162162;
+        s+=texture2D(tD,vUv+t*3.2307).rgb*.0702702;s+=texture2D(tD,vUv-t*3.2307).rgb*.0702702;
+        gl_FragColor=vec4(s,1.);}`});
+  POST.comp=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tB:{value:null},
+    strength:{value:.85},vig:{value:.42},flash:{value:0}},vertexShader:VS,
+    fragmentShader:`varying vec2 vUv;uniform sampler2D tD,tB;uniform float strength,vig,flash;
+      void main(){vec3 c=texture2D(tD,vUv).rgb;vec3 b=texture2D(tB,vUv).rgb;
+        c+=b*strength;
+        c=mix(c,c*vec3(1.04,1.0,1.06),.5);
+        vec2 d=vUv-.5;float v=1.-dot(d,d)*vig*2.1;c*=clamp(v,0.,1.);
+        c+=vec3(.55,.85,1.)*flash;
+        gl_FragColor=vec4(c,1.);}`});
+}
+function resizePost(){
+  if(!POST.scene)return;
+  const w=Math.floor(innerWidth*QUALITY.pr),h=Math.floor(innerHeight*QUALITY.pr);
+  POST.scene.setSize(w,h);POST.a.setSize(w>>1,h>>1);POST.b.setSize(w>>1,h>>1);
+  POST.blur.uniforms.res.value.set(w>>1,h>>1);
+}
+function onResize(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setPixelRatio(QUALITY.pr);renderer.setSize(innerWidth,innerHeight);resizePost();
+}
+let flashV=0;
+function renderFrame(){
+  if(!QUALITY.bloom||!POST.scene){renderer.setRenderTarget(null);renderer.render(scene,camera);return;}
+  renderer.setRenderTarget(POST.scene);renderer.clear();renderer.render(scene,camera);
+  POST.quad.material=POST.bright;POST.bright.uniforms.tD.value=POST.scene.texture;
+  renderer.setRenderTarget(POST.a);renderer.render(POST.quadScene,POST.quadCam);
+  for(let i=0;i<2;i++){
+    POST.quad.material=POST.blur;
+    POST.blur.uniforms.tD.value=POST.a.texture;POST.blur.uniforms.dir.value.set(1+i,0);
+    renderer.setRenderTarget(POST.b);renderer.render(POST.quadScene,POST.quadCam);
+    POST.blur.uniforms.tD.value=POST.b.texture;POST.blur.uniforms.dir.value.set(0,1+i);
+    renderer.setRenderTarget(POST.a);renderer.render(POST.quadScene,POST.quadCam);
+  }
+  POST.quad.material=POST.comp;
+  POST.comp.uniforms.tD.value=POST.scene.texture;
+  POST.comp.uniforms.tB.value=POST.a.texture;
+  POST.comp.uniforms.flash.value=flashV;
+  renderer.setRenderTarget(null);renderer.render(POST.quadScene,POST.quadCam);
+}
+
+/* ================= 世界 ================= */
+function instanced(geo,mat,list,cast){
+  const im=new THREE.InstancedMesh(geo,mat,list.length);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
+        p=new THREE.Vector3(),s=new THREE.Vector3();
+  list.forEach((t,i)=>{p.fromArray(t.p);s.fromArray(t.s);e.set(t.rx||0,t.ry||0,t.rz||0);
+    q.setFromEuler(e);m.compose(p,q,s);im.setMatrixAt(i,m);});
+  im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;
+  im.castShadow=!!cast;im.receiveShadow=true;scene.add(im);return im;
+}
+function buildWorld(){
+  const hw=CONFIG.road.halfWidth,L=CONFIG.road.length;
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(hw*2,L),
+    std({map:roadTexture(),roughness:.95,metalness:.05,bumpScale:.02}));
+  road.material.bumpMap=road.material.map;
+  road.rotation.x=-Math.PI/2;road.position.set(0,0,-L/2+60);road.receiveShadow=true;scene.add(road);
+
+  const gt=groundTexture();
+  [-1,1].forEach(s=>{
+    const g=new THREE.Mesh(new THREE.PlaneGeometry(70,L),std({map:gt,roughness:1}));
+    g.rotation.x=-Math.PI/2;g.position.set(s*(hw+35),-.06,-L/2+60);g.receiveShadow=true;scene.add(g);
+  });
+
+  const curbs=[],rails=[],posts=[],lamps=[],glows=[],props=[];
+  for(let z=40;z>-L+60;z-=8){
+    [-1,1].forEach(s=>curbs.push({p:[s*(hw+.55),.16,z],s:[1.1,.32,8]}));
+  }
+  for(let z=40;z>-L+60;z-=6){
+    [-1,1].forEach(s=>{
+      rails.push({p:[s*(hw+1.1),.95,z],s:[.16,.42,6]});
+      if(Math.round(z)%18===0)posts.push({p:[s*(hw+1.1),.55,z],s:[.22,1.1,.22]});
+    });
+  }
+  for(let z=20;z>-L+60;z-=42){
+    const s=(Math.round(z/42)%2)?1:-1;
+    lamps.push({p:[s*(hw+2.4),3.4,z],s:[.24,6.8,.24]});
+    lamps.push({p:[s*(hw+1.3),6.7,z],s:[2.4,.2,.2]});
+    glows.push({p:[s*(hw+.4),6.5,z],s:[.9,.3,.9]});
+    const gl=glowSprite(0xffc98a,7,.5);gl.position.set(s*(hw+.4),6.4,z);scene.add(gl);
+  }
+  const bt=buildingTextures();
+  const bMat=std({map:bt.map,emissiveMap:bt.emissive,emissive:0xffffff,emissiveIntensity:1.1,roughness:.85});
+  for(let i=0;i<110;i++){
+    const s=i%2?1:-1,h=rnd(6,30),w=rnd(6,13),d=rnd(6,13);
+    props.push({p:[s*(hw+20+rnd(0,26)),h/2,30-Math.random()*L],s:[w,h,d],ry:rnd(-.3,.3)});
+  }
+  instanced(GEO.box,MAT.curb,curbs);
+  instanced(GEO.box,MAT.rail,rails,true);
+  instanced(GEO.box,MAT.rail,posts,true);
+  instanced(GEO.box,MAT.lampPost,lamps,true);
+  instanced(GEO.box,MAT.lampGlow,glows);
+  instanced(GEO.box,bMat,props,true);
+
+  // 远景山脊
+  const ridge=[];
+  for(let i=0;i<60;i++){const s=i%2?1:-1;
+    ridge.push({p:[s*rnd(90,150),rnd(6,20),30-Math.random()*L],s:[rnd(30,70),rnd(20,50),rnd(30,70)],ry:rnd(0,3)});}
+  instanced(GEO.cone,std({color:0x243449,roughness:1}),ridge);
+
+  buildGates();buildObstacles();buildMechs();
+}
+
+/* ---- 增减门（霓虹扫描面板） ---- */
+const gateUniforms=[];
+function gatePanelMat(color){
+  const u={time:{value:0},col:{value:new THREE.Color(color)}};gateUniforms.push(u);
+  return new THREE.ShaderMaterial({uniforms:u,transparent:true,side:THREE.DoubleSide,depthWrite:false,
+    blending:THREE.AdditiveBlending,
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 vUv;uniform float time;uniform vec3 col;
+      void main(){
+        float scan=smoothstep(.45,.5,fract(vUv.y*3.-time*.7));
+        float edge=smoothstep(0.,.08,vUv.x)*smoothstep(1.,.92,vUv.x);
+        float grid=step(.94,fract(vUv.x*10.))+step(.94,fract(vUv.y*6.));
+        float a=.16+scan*.22+grid*.12;
+        gl_FragColor=vec4(col*(.7+scan*.9),a*edge);}`});
+}
+function buildGates(){
+  const good=CONFIG.gate.ops.filter(o=>o.good),bad=CONFIG.gate.ops.filter(o=>!o.good);
+  let idx=0;
+  for(let z=-90;z>-CONFIG.level.length+90;z-=78,idx++){
+    let a,b;
+    if(idx===0){a=good[0];b=bad[(Math.random()*bad.length)|0];}
+    else if(Math.random()<.25){a=good[0];b=good[1];}
+    else{a=good[(Math.random()*good.length)|0];b=bad[(Math.random()*bad.length)|0];}
+    const flip=Math.random()<.5;
+    makeGate(z,-4.6,flip?a:b);makeGate(z,4.6,flip?b:a);
+  }
+}
+function makeGate(z,x,op){
+  const g=new THREE.Group(),w=CONFIG.gate.width,col=op.good?0x35e0ff:0xff3b52;
+  const panel=new THREE.Mesh(GEO.plane,gatePanelMat(col));
+  panel.scale.set(w,5,1);panel.position.y=2.5;g.add(panel);
+  const fm=op.good?MAT.goodFrame:MAT.badFrame;
+  [[-w/2,2.5,.28,5.2],[w/2,2.5,.28,5.2],[0,5.1,w+.3,.28]].forEach(p=>
+    part(g,GEO.box,fm,p[2],p[3],.34,p[0],p[1],0));
+  const lb=labelSprite(op.label,op.good?'#d6f8ff':'#ffd2d8',4.4);lb.position.y=3.2;g.add(lb);
+  const gl=glowSprite(col,7,.35);gl.position.y=2.4;g.add(gl);
+  const floor=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({color:col,transparent:true,
+    opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));
+  floor.rotation.x=-Math.PI/2;floor.scale.set(w,3,1);floor.position.y=.04;g.add(floor);
+  g.position.set(x,0,z);scene.add(g);
+  G.gates.push({mesh:g,x,z,op,used:false,glow:gl});
+}
+
+/* ---- 障碍物 ---- */
+function buildObstacles(){
+  for(let z=-140;z>-CONFIG.level.length+70;z-=34){
+    if(Math.random()<.22)continue;
+    const n=Math.random()<.35?2:1;
+    for(let i=0;i<n;i++){
+      const x=rnd(-1,1)*(CONFIG.road.halfWidth-1.7),r=Math.random(),g=new THREE.Group();
+      let w,d;
+      if(r<.45){
+        part(g,GEO.box,MAT.obsA,2.5,.9,.55,0,.55,0);
+        for(let k=-1;k<=1;k++)part(g,GEO.box,MAT.obsB,.5,.92,.58,k*.8,.55,0);
+        part(g,GEO.box,MAT.gear,2.6,.14,.9,0,.12,0);
+        const gl=glowSprite(0xff7a2f,2.4,.35);gl.position.y=1.1;g.add(gl);
+        w=2.5;d=.8;
+      }else if(r<.8){
+        part(g,GEO.box,MAT.car,2.2,.85,4.4,0,.75,0);
+        part(g,GEO.box,MAT.car,1.9,.75,2.1,0,1.5,.2);
+        part(g,GEO.box,MAT.glass,1.75,.55,1.9,0,1.55,.2);
+        [[-1.05,-1.4],[1.05,-1.4],[-1.05,1.4],[1.05,1.4]].forEach(p=>{
+          const t=part(g,GEO.cyl,MAT.tire,.75,.4,.75,p[0],.38,p[1]);t.rotation.z=Math.PI/2;});
+        g.rotation.y=rnd(-.35,.35);w=2.5;d=4.5;
+      }else{
+        part(g,GEO.cyl,MAT.barrel,1.25,1.5,1.25,0,.75,0);
+        part(g,GEO.cyl,MAT.obsB,1.3,.22,1.3,0,.95,0);
+        part(g,GEO.cyl,MAT.gear,1.3,.1,1.3,0,1.5,0);
+        w=1.4;d=1.4;
+      }
+      const zz=z-i*7;g.position.set(x,0,zz);scene.add(g);
+      G.obstacles.push({x,z:zz,w,d});
+    }
+  }
+}
+
+/* ---- 机甲模型 ---- */
+function makeMech(color,locked,scale){
+  const g=new THREE.Group();
+  const body=std({color:locked?0x59636f:color,metalness:.75,roughness:.35,
+    emissive:locked?0x000000:color,emissiveIntensity:locked?0:.45});
+  const dark=std({color:0x2a3038,metalness:.8,roughness:.4});
+  const core=new THREE.MeshBasicMaterial({color:locked?0x39424e:color});
+  const torso=new THREE.Group();torso.position.y=3.5;g.add(torso);
+  part(torso,GEO.box,body,2.7,2.3,1.7,0,0,0);
+  part(torso,GEO.box,dark,2.9,.5,1.85,0,1.05,0);
+  part(torso,GEO.sph,core,.85,.85,.5,0,.1,-.9);
+  const coreGlow=glowSprite(color,3.2,locked?.15:.85);coreGlow.position.set(0,.1,-1.1);torso.add(coreGlow);
+  const head=new THREE.Group();head.position.y=1.65;torso.add(head);
+  part(head,GEO.box,body,1.15,.85,1.05,0,0,0);
+  const visorMat=new THREE.MeshBasicMaterial({color:locked?0x39424e:0xffffff});
+  part(head,GEO.box,visorMat,.9,.22,.16,0,.05,-.55,false);
+  const legs=[],arms=[],barrels=[];
+  [-1,1].forEach(s=>{
+    const hip=new THREE.Group();hip.position.set(s*.85,2.35,0);g.add(hip);
+    part(hip,GEO.box,dark,.85,1.5,.9,0,-.7,0);
+    const knee=new THREE.Group();knee.position.y=-1.45;hip.add(knee);
+    part(knee,GEO.box,body,.75,1.4,.8,0,-.65,0);
+    part(knee,GEO.box,dark,1.05,.35,1.6,0,-1.4,-.2);
+    legs.push({hip,knee,side:s});
+    const sh=new THREE.Group();sh.position.set(s*1.75,4.3,0);g.add(sh);
+    part(sh,GEO.box,body,1.15,1.0,1.35,0,.2,0);
+    part(sh,GEO.box,dark,.62,1.5,.62,0,-.85,0);
+    const gun=new THREE.Group();gun.position.set(0,-1.6,-.35);sh.add(gun);
+    const rot=new THREE.Group();gun.add(rot);
+    for(let k=0;k<4;k++){
+      const a=k/4*Math.PI*2;
+      const b=part(rot,GEO.cyl,MAT.gun,.2,1.7,.2,Math.cos(a)*.22,0,Math.sin(a)*.22);
+      b.rotation.x=Math.PI/2;b.position.z=-.6;
+    }
+    part(gun,GEO.cyl,dark,.62,.5,.62,0,0,.1).rotation.x=Math.PI/2;
+    const flash=glowSprite(0xffe6a0,2.6,0);flash.position.set(0,0,-1.6);gun.add(flash);
+    barrels.push({rot,flash,gun});arms.push(sh);
+    // 肩部导弹巢
+    for(let k=0;k<3;k++)part(sh,GEO.cyl,dark,.22,.5,.22,(k-1)*.3,.75,-.3).rotation.x=Math.PI/2;
+  });
+  // 背部推进器
+  [-1,1].forEach(s=>{
+    part(torso,GEO.box,dark,.6,1.1,.7,s*.9,.2,1.0);
+    const th=part(torso,GEO.cone,new THREE.MeshBasicMaterial({color,transparent:true,opacity:locked?.1:.75,
+      blending:THREE.AdditiveBlending,depthWrite:false}),.55,1.1,.55,s*.9,-.5,1.2);
+    th.rotation.x=Math.PI;
+  });
+  const blob=new THREE.Mesh(GEO.circle,MAT.shadowBlob);
+  blob.rotation.x=-Math.PI/2;blob.scale.setScalar(2.4);blob.position.y=.05;g.add(blob);
+  g.scale.setScalar(scale||1);
+  g.userData={body,core,visorMat,coreGlow,legs,arms,barrels,torso,head,phase:Math.random()*6};
+  return g;
+}
+function buildMechs(){
+  CONFIG.mech.tiers.forEach((t,i)=>{
+    const px=CONFIG.mech.pocketX;
+    const pad=new THREE.Mesh(GEO.box,std({color:0x323b47,roughness:.9}));
+    pad.scale.set(13,.3,17);pad.position.set(px+1,-.14,t.z);pad.receiveShadow=true;scene.add(pad);
+    const edge=new THREE.Mesh(GEO.plane,new THREE.MeshBasicMaterial({color:t.color,transparent:true,
+      opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false}));
+    edge.rotation.x=-Math.PI/2;edge.scale.set(13,17,1);edge.position.set(px+1,.03,t.z);scene.add(edge);
+
+    const mesh=makeMech(t.color,true,1);mesh.position.set(px,0,t.z);scene.add(mesh);
+    // 能量护盾
+    const shield=new THREE.Mesh(GEO.sph,new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+      uniforms:{time:{value:0},col:{value:new THREE.Color(t.color)},hit:{value:0}},
+      vertexShader:`varying vec3 vN;varying vec3 vV;void main(){
+        vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);
+        vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader:`varying vec3 vN;varying vec3 vV;uniform float time,hit;uniform vec3 col;
+        void main(){float f=pow(1.-abs(dot(vN,vV)),2.2);
+          float pulse=.55+.45*sin(time*3.);
+          gl_FragColor=vec4(col*(f*1.6+hit*1.2),f*.55*pulse+hit*.35);}`
+    }));
+    shield.scale.set(7.2,9,7.2);shield.position.set(px,3.6,t.z);scene.add(shield);
+    const ring=new THREE.Mesh(GEO.tor,new THREE.MeshBasicMaterial({color:t.color,transparent:true,
+      opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+    ring.scale.setScalar(2.6);ring.position.set(px,3.6,t.z);ring.rotation.x=Math.PI/2;scene.add(ring);
+    const ring2=new THREE.Mesh(GEO.tor,ring.material.clone());
+    ring2.scale.setScalar(1.9);ring2.position.copy(ring.position);ring2.rotation.x=Math.PI/2;scene.add(ring2);
+    const lb=labelSprite(`0/${t.need}`,'#ffffff',4.6);lb.position.set(px,7.6,t.z);scene.add(lb);
+    const nm=labelSprite(t.name,hex(t.color),4.2);nm.position.set(px,9,t.z);scene.add(nm);
+    if(i<CONFIG.mech.tiers.length-1){
+      const sil=makeMech(0x1e2530,true,1.25+i*.2);sil.position.set(px+9.5,0,t.z-6);scene.add(sil);
+      const sl=labelSprite('LOCKED','#7d8899',3.2);sl.position.set(px+9.5,8,t.z-6);scene.add(sl);
+    }
+    G.mechs.push({tier:i,cfg:t,mesh,ring,ring2,shield,lb,hits:0,unlocked:false,x:px,z:t.z,hitFx:0});
+  });
+}
+
+/* ================= 小人 ================= */
+function makePerson(){
+  const g=new THREE.Group();
+  const torso=new THREE.Group();torso.position.y=1.12;g.add(torso);
+  const bodyMat=MAT.mate.clone();
+  part(torso,GEO.cyl,bodyMat,.62,.85,.45,0,0,0);
+  part(torso,GEO.box,MAT.gear,.66,.42,.5,0,-.05,0);      // 战术背心
+  part(torso,GEO.box,MAT.gear,.4,.5,.28,0,.05,.32);      // 背包
+  const head=new THREE.Group();head.position.y=.62;torso.add(head);
+  part(head,GEO.sph,MAT.skin,.44,.46,.44,0,0,0);
+  const helmet=part(head,GEO.sph,bodyMat,.52,.42,.54,0,.06,0);
+  part(head,GEO.box,MAT.visor,.34,.12,.1,0,.02,-.24,false);
+  const arms=[],legs=[];
+  [-1,1].forEach(s=>{
+    const sh=new THREE.Group();sh.position.set(s*.36,.28,0);torso.add(sh);
+    part(sh,GEO.cyl,bodyMat,.2,.55,.2,0,-.26,0);
+    arms.push(sh);
+    const hip=new THREE.Group();hip.position.set(s*.17,.72,0);g.add(hip);
+    part(hip,GEO.cyl,MAT.gear,.24,.62,.24,0,-.3,0);
+    part(hip,GEO.box,MAT.gun,.26,.16,.42,0,-.62,-.06);
+    legs.push(hip);
+  });
+  // AUG
+  const gun=new THREE.Group();gun.position.set(.3,-.1,-.42);arms[1].add(gun);
+  part(gun,GEO.box,MAT.gun,.15,.2,.95,0,0,0);
+  const barrel=part(gun,GEO.cyl,MAT.gun,.08,.62,.08,0,.02,-.72);barrel.rotation.x=Math.PI/2;
+  part(gun,GEO.box,MAT.gun,.12,.36,.18,0,-.24,.06);
+  part(gun,GEO.box,MAT.gun,.1,.14,.5,0,.18,-.05);
+  part(gun,GEO.box,MAT.visor,.05,.05,.05,0,.26,-.2,false);
+  const flash=glowSprite(0xffe9a8,1.5,0);flash.position.set(0,.02,-1.05);gun.add(flash);
+  const blob=new THREE.Mesh(GEO.circle,MAT.shadowBlob);
+  blob.rotation.x=-Math.PI/2;blob.scale.setScalar(.55);blob.position.y=.04;g.add(blob);
+  g.userData={bodyMat,helmet,torso,arms,legs,gun,flash,flashT:0};
+  return g;
+}
+function addSquad(n){
+  for(let i=0;i<n&&G.squad.length<CONFIG.player.maxSquad;i++){
+    const leader=G.squad.length===0,m=pool.person.pop()||makePerson();
+    m.userData.bodyMat.color.setHex(leader?0x2f7fd8:0x3f95dd);
+    m.visible=true;scene.add(m);
+    m.position.set(G.x+rnd(-.5,.5),0,G.z+1+Math.random());
+    G.squad.push({mesh:m,cd:Math.random()*.4,x:m.position.x,z:m.position.z,phase:Math.random()*6});
+  }
+  $('squadNum').textContent=G.squad.length;
+}
+function removeSquad(n){
+  for(let i=0;i<n&&G.squad.length>0;i++){
+    const s=G.squad.pop();
+    burst(s.mesh.position.x,1.1,s.mesh.position.z,0x49a7f0,8,.9);
+    scene.remove(s.mesh);s.mesh.visible=false;pool.person.push(s.mesh);
+  }
+  if(G.squad.length)G.squad[0].mesh.userData.bodyMat.color.setHex(0x2f7fd8);
+  $('squadNum').textContent=G.squad.length;
+  if(G.squad.length<=0)endGame(false,'小队全灭 —— 尸潮吞没了公路');
+}
+
+/* ================= 僵尸 ================= */
+function makeZombie(type){
+  const c=CONFIG.zombie[type],g=new THREE.Group();
+  const skin=std({color:c.color,roughness:.92});
+  const cloth=std({color:0x3b4a3a,roughness:1});
+  const torso=new THREE.Group();torso.position.y=1.1;torso.rotation.x=.22;g.add(torso);
+  part(torso,GEO.cyl,skin,.7,.9,.5,0,0,0);
+  part(torso,GEO.box,cloth,.72,.5,.54,0,-.16,0);
+  const head=new THREE.Group();head.position.y=.62;torso.add(head);
+  part(head,GEO.sph,skin,.48,.5,.46,0,0,0);
+  part(head,GEO.box,skin,.3,.14,.2,0,-.16,-.22);
+  const eyeMat=new THREE.MeshBasicMaterial({color:0xff4a5a});
+  part(head,GEO.box,eyeMat,.34,.08,.08,0,.06,-.24,false);
+  const eg=glowSprite(0xff4a5a,.9,.5);eg.position.set(0,.06,-.3);head.add(eg);
+  const arms=[],legs=[];
+  [-1,1].forEach(s=>{
+    const sh=new THREE.Group();sh.position.set(s*.4,.24,0);torso.add(sh);
+    sh.rotation.x=-1.25;
+    part(sh,GEO.cyl,skin,.2,.72,.2,0,-.34,0);
+    part(sh,GEO.sph,skin,.24,.24,.24,0,-.72,0);
+    arms.push(sh);
+    const hip=new THREE.Group();hip.position.set(s*.19,.7,0);g.add(hip);
+    part(hip,GEO.cyl,cloth,.24,.62,.24,0,-.3,0);
+    legs.push(hip);
+  });
+  if(type==='boss'){
+    for(let k=0;k<7;k++){
+      const sp=part(torso,GEO.cone,std({color:0x1d3d1a,roughness:.8}),.3,.9,.3,
+        rnd(-.5,.5),rnd(-.2,.5),.35);
+      sp.rotation.x=rnd(-.6,.6);
+    }
+    const crack=glowSprite(0x9cff4a,4,.55);crack.position.y=.1;torso.add(crack);
+  }
+  const blob=new THREE.Mesh(GEO.circle,MAT.shadowBlob);
+  blob.rotation.x=-Math.PI/2;blob.scale.setScalar(.6);blob.position.y=.04;g.add(blob);
+  g.userData={skin,eyeMat,torso,arms,legs,base:c.color,type,head};
+  return g;
+}
+function spawnZombie(type,x,z){
+  if(G.zombies.length>=CONFIG.wave.maxAlive&&type!=='boss')return null;
+  const c=CONFIG.zombie[type],m=pool.zombie[type].pop()||makeZombie(type);
+  m.scale.setScalar(c.scale);m.userData.skin.color.setHex(c.color);
+  m.position.set(x,0,z);m.visible=true;scene.add(m);
+  const zb={mesh:m,type,hp:c.hp,maxHp:c.hp,speed:c.speed*rnd(.85,1.15),atkCd:0,flash:0,
+    phase:Math.random()*6,radius:.7*c.scale};
+  G.zombies.push(zb);if(type==='boss')G.boss=zb;return zb;
+}
+function recycleZombie(zb,i){
+  scene.remove(zb.mesh);zb.mesh.visible=false;pool.zombie[zb.type].push(zb.mesh);G.zombies.splice(i,1);
+}
+function killZombie(zb,i){
+  G.score+=CONFIG.zombie[zb.type].score;G.kills++;
+  const p=zb.mesh.position,s=zb.mesh.scale.x;
+  burst(p.x,1.1*s,p.z,0x8fe36a,zb.type==='boss'?34:9,s);
+  if(zb.type==='boss'){shockwave(p.x,p.z,0x9cff4a,14);flashV=.5;G.shake=1.2;}
+  const isBoss=zb.type==='boss';recycleZombie(zb,i);
+  if(isBoss){G.boss=null;endGame(true,'Boss 已被击碎，公路清场！');}
+}
+
+/* ================= 子弹 / 特效 ================= */
+const _dir=new THREE.Vector3(),_from=new THREE.Vector3(),_to=new THREE.Vector3();
+function fireBullet(fx,fy,fz,tx,ty,tz,dmg,speed,ally,splash){
+  const m=pool.bullet.pop()||new THREE.Mesh(GEO.box,MAT.bullet);
+  m.material=ally?MAT.allyBullet:MAT.bullet;
+  m.scale.set(ally?.26:.09,ally?.26:.09,ally?1.9:1.3);
+  m.position.set(fx,fy,fz);
+  _dir.set(tx-fx,ty-fy,tz-fz);
+  const len=_dir.length()||1;_dir.divideScalar(len);
+  m.lookAt(fx+_dir.x,fy+_dir.y,fz+_dir.z);
+  m.visible=true;scene.add(m);
+  G.bullets.push({mesh:m,vx:_dir.x*speed,vy:_dir.y*speed,vz:_dir.z*speed,
+    life:CONFIG.gun.life,dmg,ally:!!ally,splash:splash||0});
+}
+function muzzleFlash(unit){
+  const f=unit.userData.flash;if(!f)return;
+  unit.userData.flashT=.06;f.material.opacity=1;f.scale.setScalar(rnd(1.2,1.9));
+}
+function burst(x,y,z,color,n,scale){
+  const s=scale||1;
+  for(let i=0;i<n;i++){
+    if(G.particles.length>170)break;
+    const m=pool.particle.pop()||new THREE.Mesh(GEO.box,new THREE.MeshBasicMaterial({
+      transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+    m.material.color.setHex(color);m.material.opacity=1;m.visible=true;scene.add(m);
+    const sz=rnd(.1,.26)*s;m.scale.set(sz,sz,sz);m.position.set(x,y,z);
+    G.particles.push({mesh:m,vx:rnd(-4,4)*s,vy:rnd(2,7)*s,vz:rnd(-4,4)*s,life:rnd(.4,.8),max:.8});
+  }
+}
+const waves=[];
+function shockwave(x,z,color,size){
+  const m=new THREE.Mesh(GEO.circle,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,.12,z);scene.add(m);
+  waves.push({mesh:m,t:0,size});
+}
+function ejectShell(x,y,z){
+  if(G.shells.length>40)return;
+  const m=pool.shell.pop()||new THREE.Mesh(GEO.box,std({color:0xd9a441,metalness:.9,roughness:.3}));
+  m.scale.set(.05,.05,.13);m.position.set(x,y,z);m.visible=true;scene.add(m);
+  G.shells.push({mesh:m,vx:rnd(1.5,3.5),vy:rnd(2,4),vz:rnd(-1,1),life:.9,
+    rx:rnd(-12,12),ry:rnd(-12,12)});
+}
+
+/* ================= 飘字 / 提示 ================= */
+const floats=[];
+function floatText(text,x,y,z,color,size){
+  let f=floats.find(o=>!o.active);
+  if(!f){f={el:document.createElement('div'),active:false};f.el.className='float';
+    document.querySelector('.hud').appendChild(f.el);floats.push(f);}
+  f.active=true;f.t=0;f.pos=new THREE.Vector3(x,y,z);
+  f.el.textContent=text;f.el.style.color=color;f.el.style.fontSize=(size||20)+'px';f.el.style.opacity=1;
+}
+const _pv=new THREE.Vector3();
+function updateFloats(dt){
+  floats.forEach(f=>{
+    if(!f.active)return;
+    f.t+=dt;f.pos.y+=dt*2.4;
+    if(f.t>.9){f.active=false;f.el.style.opacity=0;return;}
+    _pv.copy(f.pos).project(camera);
+    f.el.style.transform=`translate(-50%,-50%) translate(${(_pv.x*.5+.5)*innerWidth}px,${(-_pv.y*.5+.5)*innerHeight}px)`;
+    f.el.style.opacity=1-f.t/.9;
+  });
+}
+let tipT=0;
+function showTip(t,d){$('tip').textContent=t;$('tip').style.opacity=1;tipT=d||2.4;}
+
+/* ================= 音效 ================= */
+let AC=null,lastShot=0;
+function beep(f,d,type,vol){
+  if(!AC)return;
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'square';o.frequency.value=f;
+  g.gain.setValueAtTime(vol||.05,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);
+}
+function noise(d,vol,f){
+  if(!AC)return;
+  const n=AC.sampleRate*d,buf=AC.createBuffer(1,n,AC.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f||1200;
+  const g=AC.createGain();g.gain.value=vol||.05;
+  src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start();
+}
+const sfxShot=()=>{if(G.time-lastShot>.07){lastShot=G.time;noise(.05,.035,1800);}};
+const sfxGood=()=>{beep(660,.09,'triangle',.07);setTimeout(()=>beep(990,.13,'triangle',.07),70);};
+const sfxBad=()=>{beep(170,.2,'sawtooth',.07);noise(.15,.05,400);};
+const sfxUnlock=()=>[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.08),i*85));
+const sfxBoom=()=>{noise(.35,.09,220);beep(90,.35,'sine',.09);};
+
+/* ================= 输入 ================= */
+let dragging=false,targetX=0;const keys={};
+function bindInput(){
+  const setX=cx=>{targetX=((cx/innerWidth)*2-1)*(CONFIG.road.halfWidth+1.5);};
+  $('c').addEventListener('pointerdown',e=>{dragging=true;setX(e.clientX);});
+  addEventListener('pointermove',e=>{if(dragging)setX(e.clientX);});
+  addEventListener('pointerup',()=>dragging=false);
+  addEventListener('pointercancel',()=>dragging=false);
+  addEventListener('keydown',e=>{
+    keys[e.code]=true;
+    if(e.code==='Space'){e.preventDefault();setFocus(true);}
+    if(e.code==='KeyR'&&G.over)startGame();
+    if(e.code==='KeyP')toggleQuality();
+  });
+  addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')setFocus(false);});
+  const fb=$('focusBtn');
+  fb.addEventListener('pointerdown',e=>{e.stopPropagation();setFocus(true);});
+  fb.addEventListener('pointerup',e=>{e.stopPropagation();setFocus(false);});
+  fb.addEventListener('pointerleave',()=>setFocus(false));
+  $('startBtn').onclick=()=>{
+    if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+    startGame();
+  };
+  $('againBtn').onclick=()=>startGame();
+}
+function setFocus(v){G.focus=v;$('focusBtn').classList.toggle('on',v);}
+function toggleQuality(){
+  QUALITY.bloom=!QUALITY.bloom;
+  renderer.shadowMap.enabled=QUALITY.bloom;
+  QUALITY.pr=QUALITY.bloom?Math.min(devicePixelRatio,1.75):1;
+  onResize();showTip(QUALITY.bloom?'画质：高（泛光+阴影）':'画质：流畅模式',2);
+}
+
+/* ================= 流程 ================= */
+function reset(){
+  G.squad.forEach(s=>{scene.remove(s.mesh);pool.person.push(s.mesh);});
+  G.zombies.slice().forEach((z,i)=>recycleZombie(z,i));
+  G.bullets.forEach(b=>{scene.remove(b.mesh);pool.bullet.push(b.mesh);});
+  G.particles.forEach(p=>{scene.remove(p.mesh);pool.particle.push(p.mesh);});
+  G.shells.forEach(s=>{scene.remove(s.mesh);pool.shell.push(s.mesh);});
+  G.allies.forEach(a=>scene.remove(a.mesh));
+  waves.forEach(w=>scene.remove(w.mesh));
+  G.squad=[];G.bullets=[];G.particles=[];G.shells=[];G.allies=[];waves.length=0;
+  G.gates.forEach(g=>{g.used=false;g.mesh.visible=true;});
+  G.mechs.forEach(m=>{
+    m.hits=0;m.unlocked=false;m.hitFx=0;m.mesh.visible=true;
+    m.mesh.position.set(m.x,0,m.z);m.mesh.scale.setScalar(1);
+    m.mesh.userData.body.color.setHex(0x59636f);m.mesh.userData.body.emissive.setHex(0x000000);
+    m.mesh.userData.body.emissiveIntensity=0;
+    m.mesh.userData.core.color.setHex(0x39424e);m.mesh.userData.visorMat.color.setHex(0x39424e);
+    m.mesh.userData.coreGlow.material.opacity=.15;
+    m.ring.visible=m.ring2.visible=m.lb.visible=m.shield.visible=true;
+    m.lb.material.map=labelTex(`0/${m.cfg.need}`,'#ffffff');m.lb.material.needsUpdate=true;
+  });
+  $('bossWrap').style.opacity=0;
+}
+function startGame(){
+  reset();
+  Object.assign(G,{running:true,over:false,x:0,z:0,prevZ:0,slowT:0,invulnT:0,score:0,kills:0,
+    unlocked:0,waveT:.6,shake:0,time:0,bossSpawned:false,boss:null,camX:0});
+  targetX=0;setFocus(false);addSquad(CONFIG.player.startSquad);
+  $('startScreen').classList.add('hide');$('endScreen').classList.add('hide');
+  $('scoreNum').textContent='0';
+  showTip('拖动左右移动 · 穿蓝门加人 · 按住空格打机甲锁环',4);
+  clock.getDelta();
+}
+function endGame(win,desc){
+  if(G.over)return;
+  G.over=true;G.running=false;
+  $('endTitle').textContent=win?'STAGE CLEAR':'GAME OVER';
+  $('endDesc').textContent=desc;
+  $('stats').innerHTML=`得分 <b>${G.score}</b> ｜ 击杀 <b>${G.kills}</b> ｜ 解锁机甲 <b>${G.unlocked}/3</b> ｜ 剩余小队 <b>${G.squad.length}</b>`;
+  $('endScreen').classList.remove('hide');
+  win?sfxUnlock():sfxBad();
+}
+function unlockMech(m){
+  m.unlocked=true;G.unlocked++;
+  m.ring.visible=m.ring2.visible=m.lb.visible=m.shield.visible=false;
+  const u=m.mesh.userData;
+  u.body.color.setHex(m.cfg.color);u.body.emissive.setHex(m.cfg.color);u.body.emissiveIntensity=.5;
+  u.core.color.setHex(m.cfg.color);u.visorMat.color.setHex(0xffffff);u.coreGlow.material.opacity=.9;
+  G.allies.push({mesh:m.mesh,cfg:m.cfg,cd:0,phase:0});
+  G.score+=300*(m.tier+1);
+  burst(m.x,3.6,m.z,m.cfg.color,36,1.6);
+  shockwave(m.x,m.z,m.cfg.color,10);
+  floatText(m.cfg.name+' UNLOCKED!',m.x,7.5,m.z,hex(m.cfg.color),24);
+  showTip(`${m.cfg.name} 已解锁！机甲加入战斗`,3);
+  G.shake=.8;flashV=.35;sfxUnlock();
+}
+
+/* ================= 子弹推进（子步进防穿透） ================= */
+function stepBullets(dt){
+  for(let i=G.bullets.length-1;i>=0;i--){
+    const b=G.bullets[i],p=b.mesh.position;
+    const dist=Math.hypot(b.vx,b.vy,b.vz)*dt;
+    const steps=Math.max(1,Math.ceil(dist/1.1)),sdt=dt/steps;
+    let hit=false;
+    for(let s=0;s<steps&&!hit;s++){
+      p.x+=b.vx*sdt;p.y+=b.vy*sdt;p.z+=b.vz*sdt;
+      if(!b.ally){
+        for(const m of G.mechs){
+          if(m.unlocked)continue;
+          const dx=p.x-m.x,dy=p.y-3.6,dz=p.z-m.z;
+          if(dx*dx+dy*dy+dz*dz<9){
+            hit=true;m.hits++;m.hitFx=1;
+            burst(p.x,p.y,p.z,m.cfg.color,3,.7);
+            if(m.hits%4===0||m.hits>=m.cfg.need){
+              m.lb.material.map=labelTex(`${Math.min(m.hits,m.cfg.need)}/${m.cfg.need}`,'#ffffff');
+              m.lb.material.needsUpdate=true;
+            }
+            if(m.hits>=m.cfg.need)unlockMech(m);
+            break;
+          }
+        }
+      }
+      if(hit)break;
+      for(let j=G.zombies.length-1;j>=0;j--){
+        const zb=G.zombies[j],zp=zb.mesh.position;
+        const dx=p.x-zp.x,dz=p.z-zp.z,r=zb.radius+.35;
+        if(dx*dx+dz*dz<r*r&&p.y<2.3*zb.mesh.scale.x){
+          hit=true;
+          if(b.splash>0){
+            G.zombies.forEach(t=>{
+              const ax=t.mesh.position.x-zp.x,az=t.mesh.position.z-zp.z;
+              if(ax*ax+az*az<b.splash*b.splash){t.hp-=b.dmg;t.flash=.09;}
+            });
+            shockwave(zp.x,zp.z,0x9ef7ff,b.splash*1.6);
+            burst(p.x,p.y,p.z,0xa8f6ff,10,1.1);sfxBoom();
+          }else{zb.hp-=b.dmg;zb.flash=.09;burst(p.x,p.y,p.z,0xffd75a,3,.6);}
+          for(let k=G.zombies.length-1;k>=0;k--)if(G.zombies[k].hp<=0)killZombie(G.zombies[k],k);
+          break;
+        }
+      }
+    }
+    b.life-=dt;
+    if(hit||b.life<=0){scene.remove(b.mesh);b.mesh.visible=false;pool.bullet.push(b.mesh);G.bullets.splice(i,1);}
+  }
+}
+
+/* ================= 主更新 ================= */
+function update(dt){
+  G.time+=dt;
+  const P=CONFIG.player,hw=CONFIG.road.halfWidth;
+
+  /* 移动 */
+  if(keys['KeyA']||keys['ArrowLeft'])targetX-=17*dt;
+  if(keys['KeyD']||keys['ArrowRight'])targetX+=17*dt;
+  targetX=clamp(targetX,-hw+.8,hw-.8);
+  G.x+=(targetX-G.x)*Math.min(1,P.xLerp*dt);
+  if(G.slowT>0)G.slowT-=dt;
+  if(G.invulnT>0)G.invulnT-=dt;
+  const atEnd=-G.z>=CONFIG.level.length;
+  const spd=atEnd?0:P.speed*(G.focus?P.focusMul:1)*(G.slowT>0?CONFIG.obstacle.slowMul:1);
+  G.prevZ=G.z;G.z+=FORWARD*spd*dt;
+
+  /* 小队编队 + 跑步动画 */
+  for(let i=0;i<G.squad.length;i++){
+    const s=G.squad[i];let tx,tz;
+    if(i===0){tx=G.x;tz=G.z;}
+    else{const k=i-1,row=(k/6)|0,col=(k%6)-2.5;tx=G.x+col*1.05;tz=G.z+1.7+row*1.15;}
+    s.x+=(tx-s.x)*Math.min(1,16*dt);s.z+=(tz-s.z)*Math.min(1,16*dt);
+    s.phase+=dt*(spd>0?15:6);
+    const u=s.mesh.userData,sw=Math.sin(s.phase);
+    s.mesh.position.set(s.x,Math.abs(Math.sin(s.phase))*.07,s.z);
+    u.legs[0].rotation.x=sw*.75;u.legs[1].rotation.x=-sw*.75;
+    u.arms[0].rotation.x=-sw*.5;
+    u.torso.rotation.z=Math.sin(s.phase)*.04;
+    u.torso.rotation.y=Math.sin(s.phase*.5)*.05;
+    u.gun.position.z+=(-.42-u.gun.position.z)*Math.min(1,13*dt);
+    if(u.flashT>0){u.flashT-=dt;if(u.flashT<=0)u.flash.material.opacity=0;}
+  }
+
+  /* 机甲锁环 / 护盾 */
+  let nearest=null;
+  G.mechs.forEach(m=>{
+    if(m.unlocked)return;
+    m.ring.rotation.z+=dt*1.5;m.ring2.rotation.z-=dt*2.3;
+    m.ring.material.opacity=.45+.45*Math.abs(Math.sin(G.time*3));
+    const prog=m.hits/m.cfg.need;
+    m.ring.scale.setScalar(2.6-prog*.7);
+    m.hitFx=Math.max(0,m.hitFx-dt*4);
+    m.shield.material.uniforms.time.value=G.time;
+    m.shield.material.uniforms.hit.value=m.hitFx;
+    const dz=m.z-G.z;
+    if(dz<CONFIG.mech.ahead&&dz>-70&&(!nearest||dz>nearest.z-G.z))nearest=m;
+  });
+  if(nearest){
+    $('mechPanel').style.opacity=1;
+    $('mechName').textContent=nearest.cfg.name+' 锁定中';
+    $('mechBar').style.width=Math.min(100,nearest.hits/nearest.cfg.need*100)+'%';
+    $('mechHits').textContent=`${nearest.hits} / ${nearest.cfg.need} 发`;
+  }else $('mechPanel').style.opacity=0;
+
+  /* 射击（前方 = -Z） */
+  const lockable=G.mechs.filter(m=>!m.unlocked&&(m.z-G.z)<CONFIG.mech.ahead&&(m.z-G.z)>-CONFIG.mech.behind);
+  const lockTarget=lockable.length?lockable[lockable.length-1]:null;
+  for(let i=0;i<G.squad.length;i++){
+    const s=G.squad[i];s.cd-=dt;if(s.cd>0)continue;
+    s.cd=(1/CONFIG.gun.fireRate)*rnd(.8,1.2);
+    const fx=s.x+.3,fy=1.32,fz=s.z-.95;
+    let tx,ty,tz;
+    if(lockTarget&&(G.focus||i%2===0)){tx=lockTarget.x;ty=3.6;tz=lockTarget.z;}
+    else{
+      let best=null,bd=1e9;
+      for(const zb of G.zombies){
+        if(zb.mesh.position.z>s.z+1)continue;
+        const d=(zb.mesh.position.x-s.x)**2+(zb.mesh.position.z-s.z)**2;
+        if(d<bd&&d<4900){bd=d;best=zb;}
+      }
+      if(best){tx=best.mesh.position.x;ty=1.15*best.mesh.scale.x;tz=best.mesh.position.z;}
+      else{tx=s.x+rnd(-1,1);ty=1.2;tz=s.z-60;}
+    }
+    tx+=rnd(-1,1)*CONFIG.gun.spread;
+    fireBullet(fx,fy,fz,tx,ty,tz,CONFIG.gun.damage,CONFIG.gun.bulletSpeed,false,0);
+    muzzleFlash(s.mesh);s.mesh.userData.gun.position.z=-.28;
+    ejectShell(fx,fy,fz+.3);sfxShot();
+  }
+
+  /* 友军机甲 */
+  G.allies.forEach((a,i)=>{
+    const u=a.mesh.userData;
+    const tx=clamp(G.x+5.5+i*2.4,-hw+1,hw+3.5),tz=G.z+2.5+i*2.2;
+    a.mesh.position.x+=(tx-a.mesh.position.x)*Math.min(1,4*dt);
+    a.mesh.position.z+=(tz-a.mesh.position.z)*Math.min(1,6*dt);
+    a.phase+=dt*7;
+    a.mesh.position.y=Math.abs(Math.sin(a.phase))*.14;
+    u.legs.forEach(l=>{l.hip.rotation.x=Math.sin(a.phase+(l.side>0?Math.PI:0))*.45;
+      l.knee.rotation.x=Math.max(0,-Math.sin(a.phase+(l.side>0?Math.PI:0)))*.5;});
+    u.torso.rotation.y=Math.sin(a.phase*.5)*.06;
+    a.cd-=dt;
+    u.barrels.forEach(b=>{b.rot.rotation.z+=dt*(a.cd<a.cfg.rate*.4?26:5);
+      b.flash.material.opacity=Math.max(0,b.flash.material.opacity-dt*9);});
+    if(a.cd<=0){
+      a.cd=a.cfg.rate;
+      let best=null,bd=1e9;
+      for(const zb of G.zombies){
+        const d=(zb.mesh.position.x-a.mesh.position.x)**2+(zb.mesh.position.z-a.mesh.position.z)**2;
+        if(d<bd&&d<6400){bd=d;best=zb;}
+      }
+      if(best){
+        const side=u.barrels[i%2];
+        side.flash.material.opacity=1;side.flash.scale.setScalar(2.8);
+        fireBullet(a.mesh.position.x+(i%2?1.75:-1.75),2.7,a.mesh.position.z-1.6,
+          best.mesh.position.x,1.1,best.mesh.position.z,a.cfg.dmg,120,true,a.cfg.splash);
+        G.shake=Math.max(G.shake,.12);
+      }
+    }
+  });
+
+  stepBullets(dt);
+
+  /* 僵尸 */
+  for(let i=G.zombies.length-1;i>=0;i--){
+    const zb=G.zombies[i],p=zb.mesh.position,u=zb.mesh.userData;
+    const dx=G.x-p.x,dz=G.z-p.z,len=Math.hypot(dx,dz)||1;
+    p.x+=dx/len*zb.speed*dt;p.z+=dz/len*zb.speed*dt;
+    zb.phase+=dt*zb.speed*2.6;
+    p.y=Math.abs(Math.sin(zb.phase))*.1*zb.mesh.scale.x;
+    zb.mesh.rotation.y=Math.atan2(dx,dz);
+    u.legs[0].rotation.x=Math.sin(zb.phase)*.6;
+    u.legs[1].rotation.x=-Math.sin(zb.phase)*.6;
+    u.arms[0].rotation.x=-1.25+Math.sin(zb.phase*1.3)*.18;
+    u.arms[1].rotation.x=-1.25-Math.sin(zb.phase*1.3)*.18;
+    u.torso.rotation.z=Math.sin(zb.phase)*.08;
+    if(zb.flash>0){zb.flash-=dt;u.skin.color.setHex(0xffffff);u.skin.emissive.setHex(0x883322);}
+    else{u.skin.color.setHex(u.base);u.skin.emissive.setHex(0x000000);}
+    if(zb.atkCd>0)zb.atkCd-=dt;
+    if(zb.atkCd<=0&&G.invulnT<=0){
+      for(let k=G.squad.length-1;k>=0;k--){
+        const s=G.squad[k],ax=s.x-p.x,az=s.z-p.z,rr=zb.radius+.6;
+        if(ax*ax+az*az<rr*rr){
+          zb.atkCd=.55;G.shake=Math.max(G.shake,.35);
+          floatText('-1',s.x,2.4,s.z,'#ff6b7f');sfxBad();removeSquad(1);
+          p.x-=dx/len*1.2;p.z-=dz/len*1.2;break;
+        }
+      }
+    }
+    if(p.z>G.z+45)recycleZombie(zb,i);
+  }
+
+  /* 尸潮 */
+  const prog=Math.min(1,-G.z/CONFIG.level.length),W=CONFIG.wave;
+  G.waveT-=dt;
+  if(G.waveT<=0){
+    G.waveT=(W.i0+(W.i1-W.i0)*prog)*(atEnd?1.6:1);
+    const n=Math.round(W.n0+(W.n1-W.n0)*prog),cx=rnd(-1,1)*(hw-2);
+    for(let i=0;i<n;i++){
+      const r=Math.random(),type=r<.14+prog*.12?'fat':(r<.42?'runner':'normal');
+      spawnZombie(type,clamp(cx+rnd(-3.5,3.5),-8.2,8.2),G.z-rnd(72,98));
+    }
+  }
+  if(atEnd&&!G.bossSpawned){
+    G.bossSpawned=true;spawnZombie('boss',0,G.z-55);
+    showTip('⚠ BOSS 出现！集中火力，别让它碰到小队',4);
+    G.shake=.9;$('bossWrap').style.opacity=1;
+  }
+  if(G.boss)$('bossBar').style.width=Math.max(0,G.boss.hp/G.boss.maxHp*100)+'%';
+
+  /* 增减门 */
+  G.gates.forEach(g=>{
+    g.glow.material.opacity=.28+.14*Math.sin(G.time*3+g.z);
+    if(g.used)return;
+    if(G.prevZ>g.z&&G.z<=g.z&&Math.abs(G.x-g.x)<CONFIG.gate.width/2){
+      g.used=true;g.mesh.visible=false;
+      const n=G.squad.length;let after=n;
+      if(g.op.t==='add')after=n+g.op.v;
+      if(g.op.t==='sub')after=n-g.op.v;
+      if(g.op.t==='mul')after=n*g.op.v;
+      if(g.op.t==='div')after=Math.floor(n/g.op.v);
+      if(g.op.good){
+        const gain=Math.min(after,CONFIG.player.maxSquad)-n;
+        addSquad(gain);floatText('+'+gain,G.x,3.2,G.z,'#7cff5a',26);
+        sfxGood();burst(G.x,1.5,G.z,0x35e0ff,16,1.2);shockwave(G.x,G.z,0x35e0ff,5);
+      }else{
+        const loss=n-Math.max(0,after);
+        floatText('-'+loss,G.x,3.2,G.z,'#ff6b7f',26);sfxBad();G.shake=.45;removeSquad(loss);
+      }
+    }
+  });
+
+  /* 障碍物 */
+  if(G.invulnT<=0){
+    for(const o of G.obstacles){
+      if(Math.abs(G.z-o.z)<o.d/2+.7&&Math.abs(G.x-o.x)<o.w/2+.6){
+        G.invulnT=CONFIG.obstacle.invuln;G.slowT=CONFIG.obstacle.slowTime;G.shake=.65;
+        floatText('-'+CONFIG.obstacle.loss,G.x,3.2,G.z,'#ff9f43',24);sfxBad();
+        burst(G.x,1.2,G.z,0xff8a3d,16,1.2);removeSquad(CONFIG.obstacle.loss);
+        showTip('撞到障碍物！扣人 + 减速',1.6);break;
+      }
+    }
+  }
+
+  /* 粒子 / 弹壳 / 冲击波 */
+  for(let i=G.particles.length-1;i>=0;i--){
+    const p=G.particles[i];p.vy-=17*dt;
+    p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;
+    p.life-=dt;p.mesh.material.opacity=Math.max(0,p.life/p.max);
+    p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*6;
+    if(p.life<=0||p.mesh.position.y<0){
+      scene.remove(p.mesh);p.mesh.visible=false;pool.particle.push(p.mesh);G.particles.splice(i,1);}
+  }
+  for(let i=G.shells.length-1;i>=0;i--){
+    const s=G.shells[i];s.vy-=20*dt;
+    s.mesh.position.x+=s.vx*dt;s.mesh.position.y+=s.vy*dt;s.mesh.position.z+=s.vz*dt;
+    s.mesh.rotation.x+=s.rx*dt;s.mesh.rotation.y+=s.ry*dt;
+    if(s.mesh.position.y<.05){s.mesh.position.y=.05;s.vy*=-.35;s.vx*=.6;s.vz*=.6;}
+    s.life-=dt;
+    if(s.life<=0){scene.remove(s.mesh);s.mesh.visible=false;pool.shell.push(s.mesh);G.shells.splice(i,1);}
+  }
+  for(let i=waves.length-1;i>=0;i--){
+    const w=waves[i];w.t+=dt*2.6;
+    const s=w.size*w.t;w.mesh.scale.set(s,s,1);
+    w.mesh.material.opacity=Math.max(0,.8*(1-w.t));
+    if(w.t>=1){scene.remove(w.mesh);w.mesh.material.dispose();waves.splice(i,1);}
+  }
+
+  /* 光照 / 天空跟随 */
+  sun.position.set(G.x-26,46,G.z+22);
+  sun.target.position.set(G.x,0,G.z-12);sun.target.updateMatrixWorld();
+  sky.position.set(camera.position.x,0,camera.position.z);
+
+  /* 相机 */
+  if(G.shake>0)G.shake=Math.max(0,G.shake-dt*1.9);
+  const C=CONFIG.camera,sh=G.shake;
+  G.camX+=(G.x*.55-G.camX)*Math.min(1,7*dt);
+  const targetFov=G.focus?C.fov-5:C.fov;
+  G.fov+=(targetFov-G.fov)*Math.min(1,6*dt);
+  if(Math.abs(camera.fov-G.fov)>.01){camera.fov=G.fov;camera.updateProjectionMatrix();}
+  camera.position.set(G.camX+rnd(-1,1)*sh*1.6,C.height+rnd(-1,1)*sh*1.6,G.z+C.back);
+  camera.lookAt(G.camX*.92,1.6,G.z-C.ahead);
+  camera.rotation.z+=rnd(-1,1)*sh*.02+(targetX-G.x)*.004;
+
+  /* HUD */
+  $('progFill').style.width=(prog*100)+'%';
+  $('progTxt').textContent=atEnd?'BOSS FIGHT':`STAGE 1 · ${Math.round(prog*100)}%`;
+  $('scoreNum').textContent=G.score;
+  if(tipT>0){tipT-=dt;if(tipT<=0)$('tip').style.opacity=0;}
+  flashV=Math.max(0,flashV-dt*2.2);
+  updateFloats(dt);
+}
+
+/* ================= 主循环 + 自动降级 ================= */
+let fpsAcc=0,fpsN=0,checked=false;
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),.05);
+  if(G.running&&!G.over)update(dt);else{updateFloats(dt);flashV=Math.max(0,flashV-dt*2);}
+  renderFrame();
+  if(G.running&&!checked){
+    fpsAcc+=dt;fpsN++;
+    if(fpsAcc>4){
+      const fps=fpsN/fpsAcc;checked=true;
+      $('quality').textContent=`${Math.round(fps)} FPS · ${QUALITY.bloom?'HIGH':'FAST'} · P 切换`;
+      if(fps<38&&QUALITY.bloom){toggleQuality();showTip('已自动切换到流畅模式（P 可切回高画质）',3);}
+    }
+  }
+}
+
+/* ================= 启动 ================= */
+initThree();initPost();buildWorld();bindInput();
+camera.position.set(0,CONFIG.camera.height,CONFIG.camera.back);
+camera.lookAt(0,1.6,-CONFIG.camera.ahead);
+sun.position.set(-26,46,22);sun.target.position.set(0,0,-12);sun.target.updateMatrixWorld();
+addSquad(1);
+$('quality').textContent='P 切换画质';
+loop();
+}
+</script>
+</body>
+</html>
