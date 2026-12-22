@@ -4259,17 +4259,53 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
   margin: 0;
 }
 
-/* ===== 奇妙星学园主题（浮岛风） ===== */
-.sky-banner{position:relative;max-width:1080px;margin:4px auto 18px;border-radius:28px;overflow:hidden;border:2px solid rgba(255,255,255,.8);box-shadow:0 14px 34px -20px rgba(47,80,140,.4)}
-.sky-banner img{display:block;width:100%;height:clamp(150px,26vw,280px);object-fit:cover;object-position:center 62%}
-.sky-banner-greet{position:absolute;left:18px;bottom:12px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);font-size:11px;font-weight:800;letter-spacing:.14em;color:#2f6fd0}
-.door-island{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.subject-door .door-art{position:relative;overflow:hidden;border-radius:20px}
-.subject-door .door-art::before,.subject-door .door-art::after{display:none}
-.subject-door .door-symbol{position:absolute;left:10px;top:10px;z-index:1;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.85);backdrop-filter:blur(4px);font-size:20px;box-shadow:0 4px 10px -4px rgba(47,80,140,.4)}
-.subject-door{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.9)}
+/* ===== 奇妙星学园主题（五浮岛实景） ===== */
+.sky-scene{position:relative;max-width:1080px;margin:6px auto 10px;min-height:690px}
+.sky-scene .subject-grid{position:absolute;inset:0;display:block}
+.sky-cloud{position:absolute;width:120px;height:38px;border-radius:999px;background:rgba(255,255,255,.85);filter:blur(1px);box-shadow:34px -14px 0 6px rgba(255,255,255,.8),-30px -10px 0 2px rgba(255,255,255,.75);animation:cloudDrift 26s ease-in-out infinite alternate;pointer-events:none}
+.cloud-a{left:6%;top:5%}
+.cloud-b{left:56%;top:42%;animation-duration:32s;animation-delay:-8s;scale:.8}
+.cloud-c{left:30%;top:82%;animation-duration:22s;animation-delay:-14s;scale:.65}
+@keyframes cloudDrift{from{translate:0 0}to{translate:46px 6px}}
+.sky-spark{position:absolute;color:#ffd93d;font-size:18px;text-shadow:0 0 8px rgba(255,217,61,.8);animation:sparkTwinkle 3.4s ease-in-out infinite;pointer-events:none}
+.spark-a{left:24%;top:15%}
+.spark-b{left:71%;top:9%;animation-delay:1.1s}
+.spark-c{left:48%;top:52%;animation-delay:2s}
+@keyframes sparkTwinkle{0%,100%{opacity:.35;scale:.8}50%{opacity:1;scale:1.15}}
+.sky-island{position:absolute;display:block;width:264px;text-decoration:none;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.isle-float{display:flex;flex-direction:column;align-items:center;animation:isleBob var(--bob,7s) ease-in-out var(--delay,0s) infinite}
+@keyframes isleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.isle-img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px rgba(47,80,140,.28));transition:transform .18s ease}
+.sky-island:hover .isle-img,.sky-island:focus-visible .isle-img{transform:scale(1.05)}
+.isle-plate{margin-top:-14px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px;border-radius:18px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px -12px rgba(47,80,140,.45);text-align:center;transition:border-color .16s ease}
+.sky-island:hover .isle-plate,.sky-island:focus-visible .isle-plate{border-color:var(--blue)}
+.isle-plate strong{font-size:15px;color:var(--ink)}
+.isle-plate small{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--blue-deep)}
+.isle-plate em{font-style:normal;font-size:11px;color:var(--ink-soft)}
+.isle-chinese{left:1%;top:24%}
+.isle-math{left:37.5%;top:0;width:280px}
+.isle-english{right:1%;top:22%}
+.isle-science{left:15%;top:58%;width:246px}
+.isle-arcade{right:15%;top:56%;width:246px}
+@media (prefers-reduced-motion:reduce){.isle-float,.sky-cloud,.sky-spark{animation:none}}
+@media (max-width:900px){
+  .sky-scene{min-height:610px}
+  .sky-island{width:216px}
+  .isle-math{width:232px;left:36%}
+  .isle-science,.isle-arcade{width:206px}
+}
+@media (max-width:700px){
+  .sky-scene{min-height:0;display:flex;flex-direction:column;gap:24px;padding:8px 0 4px}
+  .sky-scene .subject-grid{position:static;display:flex;flex-direction:column;gap:24px}
+  .sky-island{position:static;width:min(300px,82%)}
+  .isle-chinese,.isle-science{align-self:flex-start;margin-left:4%}
+  .isle-math,.isle-arcade{align-self:flex-end;margin-right:4%}
+  .isle-english{align-self:flex-start;margin-left:10%}
+  .sky-cloud,.sky-spark{display:none}
+  .isle-plate{margin-top:-10px}
+}
 .quick-action{background:rgba(255,255,255,.8);backdrop-filter:blur(8px)}
-.explore-island{display:block;width:min(220px,58%);border-radius:22px;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 24px -14px rgba(47,80,140,.4);margin:0 0 14px}
+.explore-island{display:block;width:min(220px,58%);border-radius:22px;border:2px solid rgba(255,255,255,.85);background:linear-gradient(180deg,#cfe8fb,#eaf5fd);box-shadow:0 10px 24px -14px rgba(47,80,140,.4);margin:0 0 14px}
 .squad-launch{margin-top:18px;border-color:#d9d2ec;background:linear-gradient(120deg,#fffdf8,#f1edf9);color:#43395f;box-shadow:0 8px 0 rgba(67,57,95,.07)}
 .squad-launch:hover{border-color:#a795d4;box-shadow:0 11px 0 rgba(67,57,95,.07)}
 .squad-launch .garden-launch-art{background:#e8e1f6}
@@ -4288,7 +4324,6 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
 .parent-center-go{margin-left:auto;font-weight:800;color:var(--blue-deep)}
 @media (max-width:700px){
   .subject-door .door-symbol{display:none}
-  .sky-banner img{height:clamp(120px,34vw,200px)}
 }
   </style>
 </head>
@@ -4324,10 +4359,6 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
     </header>
 
     <main class="home-main">
-      <div class="sky-banner" data-enter style="--i: 1" aria-hidden="true">
-        <img src="./assets/sky-banner.jpg" alt="" loading="eager" />
-        <span class="sky-banner-greet">FUTURE STAR ACADEMY</span>
-      </div>
       <section class="hero-intro" aria-labelledby="homeTitle">
         <h1 id="homeTitle" data-enter style="--i: 1">今天想去哪座岛学习？</h1>
         <div class="hero-aside" data-enter style="--i: 2">
@@ -4339,9 +4370,27 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
         </div>
       </section>
 
-      <section class="subject-section" aria-labelledby="subjectHeading">
+      <section class="subject-section sky-scene" aria-labelledby="subjectHeading">
         <h2 class="visually-hidden" id="subjectHeading">选择科目</h2>
+        <span class="sky-cloud cloud-a" aria-hidden="true"></span>
+        <span class="sky-cloud cloud-b" aria-hidden="true"></span>
+        <span class="sky-cloud cloud-c" aria-hidden="true"></span>
+        <span class="sky-spark spark-a" aria-hidden="true">✦</span>
+        <span class="sky-spark spark-b" aria-hidden="true">✧</span>
+        <span class="sky-spark spark-c" aria-hidden="true">✦</span>
         <div class="subject-grid" id="subjectGrid"></div>
+        <a class="sky-island isle-science" id="exploreIsland" href="#explore" data-enter style="--i: 6; --bob: 7.6s; --delay: .9s" aria-label="课外发现：科学 · 奇妙探索站">
+          <span class="isle-float">
+            <img class="isle-img" src="./assets/island-station.png" alt="" loading="eager" />
+            <span class="isle-plate"><strong>科学 · 奇妙探索站</strong><small>探索入口 →</small></span>
+          </span>
+        </a>
+        <button class="sky-island isle-arcade" id="arcadeIsland" type="button" data-enter style="--i: 7; --bob: 6.8s; --delay: 1.4s" aria-label="自研趣味小游戏：游戏街机岛">
+          <span class="isle-float">
+            <img class="isle-img" src="./assets/island-arcade.png" alt="" loading="eager" />
+            <span class="isle-plate"><strong>游戏街机岛</strong><small>GAME ARCADE →</small></span>
+          </span>
+        </button>
       </section>
 
       <nav class="quick-bar" aria-label="更多练习" data-enter style="--i: 5">
@@ -4448,7 +4497,7 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
     <main>
       <section class="explore-hero">
         <div class="explore-copy">
-          <img class="explore-island" src="./assets/island-station.jpg" alt="" loading="lazy" aria-hidden="true" />
+          <img class="explore-island" src="./assets/island-station.png" alt="" loading="lazy" aria-hidden="true" />
           <p class="eyebrow">科学 · 奇妙探索站</p>
           <h2 class="explore-heading">学校里学不到的问题</h2>
           <p class="explore-lead">课本之外，还有一整个世界的为什么。挑一条看看，不用背，也不用考。</p>
@@ -7638,29 +7687,25 @@ window.AceGrade2Data = (() => {
       const stats = subjectStats(subject.id);
       const count = SUBJECT_TOPICS[subject.id].length;
       const ISLANDS = {
-        math: { img: './assets/island-tower.jpg', name: '数学 · 魔法几何塔' },
-        chinese: { img: './assets/island-tree.jpg', name: '语文 · 汉字奇幻树' },
-        english: { img: './assets/island-airship.jpg', name: '英语 · 字母飞空艇' },
+        math: { img: './assets/island-tower.png', name: '数学 · 魔法几何塔', bob: '7.2s', delay: '.4s' },
+        chinese: { img: './assets/island-tree.png', name: '语文 · 汉字奇幻树', bob: '6.4s', delay: '0s' },
+        english: { img: './assets/island-airship.png', name: '英语 · 字母飞空艇', bob: '7.8s', delay: '.8s' },
       };
       const island = ISLANDS[subject.id];
       return `
-        <a class="subject-door" href="#" data-subject="${subject.id}" data-tone="${subject.tone}" data-enter style="--i: ${index + 3}">
-          <span class="door-art" aria-hidden="true">
-            ${island ? `<img class="door-island" src="${island.img}" alt="" loading="lazy" />` : ''}
-            <span class="door-symbol">${subject.symbol}</span>
+        <a class="sky-island isle-${subject.id}" href="#" data-subject="${subject.id}" data-tone="${subject.tone}" data-enter style="--i: ${index + 3}; --bob: ${island.bob}; --delay: ${island.delay}">
+          <span class="isle-float">
+            <img class="isle-img" src="${island.img}" alt="" loading="eager" />
+            <span class="isle-plate">
+              <strong>${island.name}</strong>
+              <small>探索入口 →</small>
+              <em>${
+                stats.questions
+                  ? `练过 ${stats.questions} 题 · 最高 ${stats.bestScore || 0} 分`
+                  : `${count} 个题型`
+              }</em>
+            </span>
           </span>
-          <div class="door-copy">
-            <div class="door-head">
-              <h3 class="door-title">${island ? island.name : subject.title}</h3>
-              <span class="door-go" aria-hidden="true">→</span>
-            </div>
-            <p class="door-sub">${subject.subtitle}</p>
-            <span class="door-meta">${
-              stats.questions
-                ? `练过 ${stats.questions} 题 · 最高 ${stats.bestScore || 0} 分`
-                : `${count} 个题型`
-            }</span>
-          </div>
         </a>`;
     }).join('');
 
@@ -9128,6 +9173,15 @@ window.AceGrade2Data = (() => {
     event.preventDefault();
     openExplore();
   });
+  const exploreIsland = $('exploreIsland');
+  if (exploreIsland) {
+    exploreIsland.addEventListener('click', (event) => {
+      event.preventDefault();
+      openExplore();
+    });
+  }
+  const arcadeIsland = $('arcadeIsland');
+  if (arcadeIsland) arcadeIsland.addEventListener('click', () => els.gamesBtn.click());
   els.exploreBackBtn.addEventListener('click', showHome);
   els.reviewBtn.addEventListener('click', () => openReview('wrong'));
   els.reviewBackBtn.addEventListener('click', showHome);

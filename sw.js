@@ -1,5 +1,5 @@
 // 由 scripts/build-offline.mjs 生成，缓存版本随页面内容变化。
-const CACHE = 'ace-offline-8bc203db56';
+const CACHE = 'ace-offline-b4cc5fd5a2';
 const ASSETS = [
   './',
   './index.html',
@@ -10,11 +10,11 @@ const ASSETS = [
   './portal-hunt.html',
   './squad-rush.html',
   './ace-points.html',
-  './assets/sky-banner.jpg',
-  './assets/island-tree.jpg',
-  './assets/island-tower.jpg',
-  './assets/island-airship.jpg',
-  './assets/island-station.jpg',
+  './assets/island-tree.png',
+  './assets/island-tower.png',
+  './assets/island-airship.png',
+  './assets/island-station.png',
+  './assets/island-arcade.png',
   './assets/three.min.js',
 ];
 
