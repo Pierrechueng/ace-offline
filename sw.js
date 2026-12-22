@@ -1,5 +1,5 @@
 // 由 scripts/build-offline.mjs 生成，缓存版本随页面内容变化。
-const CACHE = 'ace-offline-083be94505';
+const CACHE = 'ace-offline-7a82e3434b';
 const ASSETS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   './assets/island-station.png',
   './assets/island-arcade.png',
   './assets/three.min.js',
+  './assets/grades-3-6.js',
 ];
 
 self.addEventListener('install', (event) => {

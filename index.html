@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title id="docTitle">Ace 奇妙星学园 · 一年级</title>
+  <title id="docTitle">Ace 奇妙星学园</title>
   <meta name="theme-color" content="#cfe8fb" />
-  <meta id="metaDescription" name="description" content="一年级、二年级语文、数学、英语练习，离线可用，成绩保存在本机。" />
+  <meta id="metaDescription" name="description" content="一至六年级语文、数学、英语练习：口算、识字、课文理解、古诗和广州版单元词汇，离线可用，成绩保存在本机。" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -733,6 +733,9 @@ button {
   color: var(--ink-soft);
   background: #f6eee2;
 }
+
+.keypad .key-confirm { grid-column: 2 / 4; }
+.grade-switch { flex-wrap: wrap; }
 
 .keypad .key-confirm {
   background: var(--green);
@@ -4430,6 +4433,10 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
         <div class="grade-switch" id="gradeSwitch" role="group" aria-label="选择年级">
           <button class="grade-option" type="button" data-grade="1" aria-pressed="true">一年级</button>
           <button class="grade-option" type="button" data-grade="2" aria-pressed="false">二年级</button>
+          <button class="grade-option" type="button" data-grade="3" aria-pressed="false">三年级</button>
+          <button class="grade-option" type="button" data-grade="4" aria-pressed="false">四年级</button>
+          <button class="grade-option" type="button" data-grade="5" aria-pressed="false">五年级</button>
+          <button class="grade-option" type="button" data-grade="6" aria-pressed="false">六年级</button>
         </div>
         <label class="player-chip" for="playerName">
           <span class="player-avatar" aria-hidden="true">小</span>
@@ -4621,12 +4628,12 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
             <div class="about-body">
               <p>不需要账号、不连接服务器、不上传成绩，适合没有网络时使用。换一台设备或清理浏览器数据后，本机记录会清空。</p>
               <p class="storage-note" id="storageNote" hidden>当前浏览器禁止了本地存储，本次成绩只在页面打开期间有效。</p>
-              <p id="aboutSource">内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。</p>
+              <p id="aboutSource">数学参考人教版；语文参考统编版；英语参考广州版（教科版）。用于家庭复习，不替代课堂和课本。</p>
             </div>
           </details>
         </div>
       </div>
-      <p class="footer-legal" id="footerText">Ace 奇妙星学园 · 一年级本地版</p>
+      <p class="footer-legal" id="footerText">Ace 奇妙星学园 · 本地版</p>
     </footer>
   </div>
   <div id="reviewView" hidden>
@@ -4866,8 +4873,10 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
           <button type="button" data-digit="7">7</button>
           <button type="button" data-digit="8">8</button>
           <button type="button" data-digit="9">9</button>
-          <button type="button" class="key-soft" data-action="backspace" aria-label="删除一位">⌫</button>
+          <button type="button" data-digit=".">.</button>
           <button type="button" data-digit="0">0</button>
+          <button type="button" data-digit="-" aria-label="负号">−</button>
+          <button type="button" class="key-soft" data-action="backspace" aria-label="删除一位">⌫</button>
           <button type="button" class="key-confirm" data-action="submit">确定</button>
         </div>
       </section>
@@ -4977,6 +4986,7 @@ body.is-challenge .quiz-card{box-shadow:0 10px 0 rgba(234,223,206,.55),var(--sha
     </main>
   </div>
 
+  <script src="./assets/grades-3-6.js"></script>
   <script>
 // Question engine for grade-1 math practice.
 // Pure functions, no DOM. Every topic exposes a generator producing
@@ -6531,7 +6541,7 @@ window.AceGrade2Data = (() => {
   const QUESTION_COUNT = 10;
   const MAX_ATTEMPTS = 2;
   const ADVANCE_DELAY = 720;
-  const MAX_DIGITS = 3;
+  const maxDigits = () => (currentGrade >= 3 ? 6 : 3);
   const STORAGE_KEY = 'ace.offline.progress.v2';
   const STORAGE_KEY_G2 = 'ace.offline.progress.v2.g2';
   const LEGACY_KEY = 'ace.offline.progress.v1';
@@ -6826,8 +6836,8 @@ window.AceGrade2Data = (() => {
 
   function subjectOfTopic(id) {
     if (TOPIC_MAP[id]?.subject) return TOPIC_MAP[id].subject;
-    if (id.startsWith('cn-') || id.startsWith('cn2-')) return 'chinese';
-    if (id.startsWith('en-') || id.startsWith('en2-')) return 'english';
+    if (/^cn\d?-/.test(id)) return 'chinese';
+    if (/^en\d?-/.test(id)) return 'english';
     return 'math';
   }
 
@@ -7290,6 +7300,111 @@ window.AceGrade2Data = (() => {
     },
   };
 
+  /* ---------- 三～六年级题库注册 ---------- */
+  const G36 = window.AceGrade36Data || {};
+  const G36_CONFIGS = {};
+  const CN_BANK_META = [
+    ['words', '词语积累', '近反义词、成语、量词', '词'],
+    ['sentences', '句子与修辞', '修辞、关联词、病句', '句'],
+    ['readingA', '课文理解（上）', '上册课文内容', '读'],
+    ['readingB', '课文理解（下）', '下册课文内容', '读'],
+    ['poems', '古诗与日积月累', '必背古诗、作者朝代', '诗'],
+    ['oral', '口语与交际', '情境表达、礼貌用语', '说'],
+  ];
+  const CN_BANK_ID = { words: 'words', sentences: 'sentences', readingA: 'reading-a', readingB: 'reading-b', poems: 'poems', oral: 'oral' };
+  const G36_SUBJECT_OV = {
+    3: {
+      math: { subtitle: '万以内加减、乘除、分数与周长', intro: '人教版三年级上、下册：万以内加减法、多位数乘一位数、除法、分数初步、周长与测量。' },
+      chinese: { subtitle: '识字、词语、阅读、古诗', intro: '统编版三年级上、下册：识字写字、词语句子、课文理解与必背古诗。' },
+      english: { subtitle: '广州版三年级话题', intro: '广州版（教科版）三年级：问候、数字、动物、食物等话题，先认读听说。' },
+    },
+    4: {
+      math: { subtitle: '大数、乘除法、运算定律、小数', intro: '人教版四年级上、下册：大数的认识、三位数乘两位数、除数两位数除法、运算定律、小数加减与几何。' },
+      chinese: { subtitle: '识字、词语、阅读、古诗', intro: '统编版四年级上、下册：识字写字、词语句子、课文理解与必背古诗。' },
+      english: { subtitle: '广州版四年级话题', intro: '广州版（教科版）四年级：学校、家庭、衣物、天气等话题。' },
+    },
+    5: {
+      math: { subtitle: '小数乘除、方程、面积、分数', intro: '人教版五年级上、下册：小数乘除法、简易方程、多边形面积、因数倍数、分数与立体几何。' },
+      chinese: { subtitle: '识字、词语、阅读、古诗', intro: '统编版五年级上、下册：识字写字、词语句子、课文理解与必背古诗。' },
+      english: { subtitle: '广州版五年级话题', intro: '广州版（教科版）五年级：作息、学科、场所、季节等话题。' },
+    },
+    6: {
+      math: { subtitle: '分数乘除、比、百分数、圆', intro: '人教版六年级上、下册：分数乘除法、比、百分数、圆、圆柱圆锥与负数。' },
+      chinese: { subtitle: '识字、词语、阅读、古诗', intro: '统编版六年级上、下册：识字写字、词语句子、课文理解与必背古诗。' },
+      english: { subtitle: '广州版六年级话题', intro: '广州版（教科版）六年级：交通旅行、职业、爱好、计划等话题。' },
+    },
+  };
+  for (const grade of [3, 4, 5, 6]) {
+    const data = G36[grade];
+    if (!data) continue;
+    for (const id of data.mathOrder || []) {
+      const source = data.mathTopics[id];
+      addTopic({
+        id,
+        subject: 'math',
+        title: source.title,
+        short: source.short,
+        symbol: source.symbol,
+        tone: source.tone || 'orange',
+        level: source.level,
+        make: () => {
+          const q = source.make();
+          return { kind: q.kind || 'math', display: q.display, answer: q.answer, key: q.key || q.display, options: q.options, explain: q.explain };
+        },
+      });
+    }
+    addTopic({
+      id: `g${grade}-custom`,
+      subject: 'math',
+      title: '自选组合',
+      short: '自己勾选题型，生成 10 题',
+      symbol: '选',
+      tone: 'orange',
+      level: `${data.label} · 组合练习`,
+      combo: true,
+      members: [],
+      make: () => {
+        const self = TOPIC_MAP[`g${grade}-custom`];
+        const pool = self.members.length ? self.members : data.mathOrder;
+        const source = pick(pool);
+        const q = TOPIC_MAP[source].make();
+        return { ...q, source };
+      },
+    });
+    const cn = data.chinese || {};
+    addHanziTopic({ id: `cn${grade}-hanzi-1`, title: '识字（上）', short: cn.hanzi1Short || '', level: `${data.label} · 上册识字`, list: cn.hanzi1 || [] });
+    addHanziTopic({ id: `cn${grade}-hanzi-2`, title: '识字（下）', short: cn.hanzi2Short || '', level: `${data.label} · 下册识字`, list: cn.hanzi2 || [] });
+    const cnIds = [`cn${grade}-hanzi-1`, `cn${grade}-hanzi-2`];
+    for (const [key, title, short, symbol] of CN_BANK_META) {
+      const id = `cn${grade}-${CN_BANK_ID[key]}`;
+      addBankTopic({ id, title, short, symbol, level: `${data.label} · 语文`, bank: cn[key] || [] });
+      cnIds.push(id);
+    }
+    for (const u of data.englishUnits || []) registerEnglishUnit(u);
+    const ov = G36_SUBJECT_OV[grade] || {};
+    G36_CONFIGS[grade] = {
+      grade,
+      label: data.label,
+      subjects: G1_SUBJECTS.map((subject) => (ov[subject.id] ? { ...subject, ...ov[subject.id] } : subject)),
+      subjectTopics: {
+        math: [...(data.mathOrder || []), `g${grade}-custom`],
+        chinese: cnIds,
+        english: (data.englishUnits || []).map((u) => u.id),
+      },
+      mathOrder: data.mathOrder || [],
+      customId: `g${grade}-custom`,
+      gameData: {
+        mathTopics: Object.fromEntries((data.mathOrder || []).map((id) => [id, TOPIC_MAP[id]])),
+        hanzi: [...(cn.hanzi1 || []), ...(cn.hanzi2 || [])].map(({ char, pinyin }) => ({ char, pinyin })),
+        words: (data.englishUnits || []).flatMap((u) => u.words),
+        bubble: data.bubble,
+      },
+      about: data.about,
+      meta: data.meta,
+      eyebrow: `${data.label} · 上、下册`,
+    };
+  }
+
   const GRADE_CONFIG = {
     1: {
       grade: 1,
@@ -7299,6 +7414,9 @@ window.AceGrade2Data = (() => {
       mathOrder: TOPIC_ORDER,
       customId: 'math-custom',
       gameData: G1_GAME_DATA,
+      about: '内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。',
+      meta: '一年级语文、数学、英语练习，离线可用，成绩保存在本机。',
+      eyebrow: '一年级 · 上',
     },
     2: {
       grade: 2,
@@ -7308,7 +7426,11 @@ window.AceGrade2Data = (() => {
       mathOrder: G2.mathOrder || TOPIC_ORDER,
       customId: 'g2-custom',
       gameData: G2_GAME_DATA,
+      about: '数学参考人教版二年级上、下册；语文参考统编版二年级上、下册；英语参考教育部《义务教育英语课程标准（2022年版）》一级话题。用于家庭复习，不替代课堂和课本。',
+      meta: '二年级语文、数学、英语练习：乘法口诀、阅读、古诗和课标话题，离线可用，成绩保存在本机。',
+      eyebrow: '二年级 · 上、下册',
     },
+    ...G36_CONFIGS,
   };
 
   let SUBJECTS = G1_SUBJECTS;
@@ -7332,7 +7454,8 @@ window.AceGrade2Data = (() => {
 
   function readGrade() {
     try {
-      return Number(localStorage.getItem(GRADE_KEY)) === 2 ? 2 : 1;
+      const g = Number(localStorage.getItem(GRADE_KEY));
+      return g >= 1 && g <= 6 ? g : 1;
     } catch {
       return 1;
     }
@@ -7349,7 +7472,9 @@ window.AceGrade2Data = (() => {
   let currentGrade = readGrade();
 
   function progressKey() {
-    return currentGrade === 2 ? STORAGE_KEY_G2 : STORAGE_KEY;
+    if (currentGrade === 1) return STORAGE_KEY;
+    if (currentGrade === 2) return STORAGE_KEY_G2;
+    return `ace.offline.progress.v2.g${currentGrade}`;
   }
 
   const els = {
@@ -7603,7 +7728,8 @@ window.AceGrade2Data = (() => {
   }
 
   function switchGrade(grade) {
-    const next = Number(grade) === 2 ? 2 : 1;
+    const n = Number(grade);
+    const next = n >= 1 && n <= 6 ? n : 1;
     if (next === currentGrade) return;
     saveProgress();
     stopRound();
@@ -7810,30 +7936,22 @@ window.AceGrade2Data = (() => {
   }
 
   function renderChrome() {
-    const isG2 = currentGrade === 2;
-    if (els.docTitle) els.docTitle.textContent = `Ace 奇妙星学园 · ${isG2 ? '二年级' : '一年级'}`;
+    const config = GRADE_CONFIG[currentGrade] || GRADE_CONFIG[1];
+    const gradeLabel = config.label;
+    if (els.docTitle) els.docTitle.textContent = `Ace 奇妙星学园 · ${gradeLabel}`;
     if (els.metaDescription) {
-      els.metaDescription.setAttribute(
-        'content',
-        isG2
-          ? '二年级语文、数学、英语练习：乘法口诀、阅读、古诗和课标话题，离线可用，成绩保存在本机。'
-          : '一年级语文、数学、英语练习，离线可用，成绩保存在本机。',
-      );
+      els.metaDescription.setAttribute('content', config.meta || `${gradeLabel}语文、数学、英语练习，离线可用，成绩保存在本机。`);
     }
-    if (els.brandSub) els.brandSub.textContent = `${isG2 ? '二年级' : '一年级'} · 本地版`;
-    if (els.heroEyebrow) els.heroEyebrow.textContent = isG2 ? '二年级 · 上、下册' : '一年级 · 上';
+    if (els.brandSub) els.brandSub.textContent = `${gradeLabel} · 本地版`;
+    if (els.heroEyebrow) els.heroEyebrow.textContent = config.eyebrow || `${gradeLabel} · 上、下册`;
     if (els.heroLead) {
-      els.heroLead.textContent = isG2
-        ? '每天选一科，练 10 分钟。做错的题会自动收好。'
-        : '每天选一科，练 10 分钟。做错的题会自动收好。';
+      els.heroLead.textContent = '每天选一科，练 10 分钟。做错的题会自动收好。';
     }
     if (els.aboutSource) {
-      els.aboutSource.textContent = isG2
-        ? '数学参考人教版二年级上、下册；语文参考统编版二年级上、下册；英语参考教育部《义务教育英语课程标准（2022年版）》一级话题。用于家庭复习，不替代课堂和课本。'
-        : '内容参考广州市一年级使用的统编版语文和人教版数学，用于家庭复习，不替代课堂和课本。';
+      els.aboutSource.textContent = config.about || '';
     }
     if (els.footerText) {
-      els.footerText.textContent = `Ace 奇妙星学园 · ${isG2 ? '二年级' : '一年级'}本地版`;
+      els.footerText.textContent = `Ace 奇妙星学园 · ${gradeLabel}本地版`;
     }
     if (els.gradeSwitch) {
       for (const button of els.gradeSwitch.querySelectorAll('[data-grade]')) {
@@ -7987,7 +8105,7 @@ window.AceGrade2Data = (() => {
     const kidName = $('kidName');
     if (kidName) {
       kidName.textContent = state.player || '小朋友';
-      $('kidGrade').textContent = state.grade === 2 ? '二年级' : '一年级';
+      $('kidGrade').textContent = (GRADE_CONFIG[state.grade] || GRADE_CONFIG[1]).label;
       $('kidStats').textContent = totalQuestions
         ? `已练 ${totalQuestions} 题 · 最高 ${overallBest()} 分`
         : '还没有记录，先练一题吧';
@@ -8568,8 +8686,10 @@ window.AceGrade2Data = (() => {
 
   function pressDigit(digit) {
     if (state.locked) return;
-    if (state.entered.length >= MAX_DIGITS) return;
-    if (state.entered === '0') state.entered = '';
+    if (state.entered.length >= maxDigits()) return;
+    if (digit === '.' && state.entered.includes('.')) return;
+    if (digit === '-' && state.entered.length > 0) return;
+    if (state.entered === '0' && digit !== '.') state.entered = '';
     setEntered(state.entered + digit);
     playTap();
   }
@@ -9788,7 +9908,10 @@ window.AceGrade2Data = (() => {
   /* ---------- 最高分存储 ---------- */
 
   function storeKey() {
-    return window.AceGrade?.current === 2 ? STORE_KEY_G2 : STORE_KEY;
+    const g = window.AceGrade?.current || 1;
+    if (g === 1) return STORE_KEY;
+    if (g === 2) return STORE_KEY_G2;
+    return `ace.games.v1.g${g}`;
   }
 
   function readScores() {
